@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>APR — Análise Preliminar de Riscos</title>
+<title>APR - Análise Preliminar de Riscos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
-  --bg:#f4f5f2; --surface:#ffffff; --surface2:#eef1ec; --ink:#17211a; --muted:#5b6a60;
-  --line:#d8ded6; --accent:#14532d; --accent-ink:#ffffff; --warn:#b45309; --warn-bg:#fef3c7;
-  --danger:#b91c1c; --chip:#e7efe8; --radius:14px;
-  --shadow:0 1px 3px rgba(20,40,25,.08),0 8px 24px rgba(20,40,25,.06);
+  --bg:#f2f4f7; --surface:#ffffff; --surface2:#e9edf2; --ink:#182230; --muted:#5a6a7d;
+  --line:#d3dae2; --accent:#1d4e79; --accent-ink:#ffffff; --warn:#b45309; --warn-bg:#fef3c7;
+  --danger:#b91c1c; --chip:#e3ebf3; --radius:14px;
+  --shadow:0 1px 3px rgba(20,40,70,.08),0 8px 24px rgba(20,40,70,.06);
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#101512; --surface:#1a211c; --surface2:#222b24; --ink:#e8ede9; --muted:#9fb0a4;
-  --line:#334138; --accent:#4ade80; --accent-ink:#0b1f12; --warn-bg:#3a2c10; --chip:#26352a;
+  :root{ --bg:#0e141c; --surface:#18222d; --surface2:#202c3a; --ink:#e8edf2; --muted:#9db0c2;
+  --line:#33445a; --accent:#6aa5d8; --accent-ink:#0a1a2c; --warn-bg:#3a2c10; --chip:#24384f;
   --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); }
 }
 *{box-sizing:border-box}
@@ -95,6 +95,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 .nextitem{margin-top:16px;background:var(--chip);border:1.5px solid var(--accent);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14.5px}
 .linknote{margin-top:14px;border:1.5px solid var(--accent);background:var(--chip);border-radius:12px;padding:12px 16px;font-size:14px}
 .teamrow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-top:10px;align-items:end}
+.execrow{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;margin-top:10px;align-items:end}
 /* ===== Folha do documento ===== */
 .docscroll{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:10px}
 .docsheet{min-width:860px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;padding:18px}
@@ -119,7 +120,12 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chipbtn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
 .chipbtn:hover{border-color:var(--accent)}
-.catbadge{display:inline-block;font-size:11px;font-weight:700;background:var(--chip);color:var(--ink);border-radius:999px;padding:2px 9px;margin-left:2px;white-space:nowrap}
+.catbadge{display:inline-block;font-size:11px;font-weight:700;background:var(--chip);color:var(--ink);border-radius:999px;padding:2px 9px;margin-left:2px;white-space:normal;overflow-wrap:anywhere}
+.riskhead{flex-wrap:wrap;min-width:0}
+.riskhead strong{min-width:0;overflow-wrap:anywhere}
+.risk{min-width:0}
+.subchecks{min-width:0}
+.subchecks label span{min-width:0;overflow-wrap:anywhere}
 /* ===== Gerenciar base ===== */
 .masterbox{border:1.5px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;color:var(--ink)}
 .masterbox strong{display:block;margin-bottom:4px}
@@ -144,7 +150,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 @media (max-width:820px){.medlink-row{grid-template-columns:1fr}}
 @media (max-width:820px){
   .grid,.grid2,.searchrow,.epigrid{grid-template-columns:1fr}
-  .teamrow{grid-template-columns:1fr}
+  .teamrow,.execrow{grid-template-columns:1fr}
   .card{padding:16px}
 }
 @media print{
@@ -161,42 +167,43 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 <div class="wrap">
 
   <header class="hero">
-    <h1>APR — Análise Preliminar <span>de Riscos</span></h1>
-    <p>Descreva cada atividade em texto livre e escolha os perigos que se aplicam a ela e ao local — as consequências e medidas de cada perigo já vêm vinculadas da base de perigos, com numeração hierárquica automática para rastreio. No final, o documento sai na estrutura padrão da APR — cabeçalho, tabela de 5 colunas, EPIs/EPCs/Procedimentos e folha da Equipe.</p>
+    <h1>APR - Análise Preliminar <span>de Riscos</span></h1>
+    <p>Preencha os dados, monte as atividades e gere o documento.</p>
     <div class="steps noprint">
       <div class="step"><b>1</b> Dados da APR</div>
       <div class="step"><b>2</b> Monte as atividades</div>
-      <div class="step"><b>3</b> EPIs, EPCs e equipe</div>
+      <div class="step"><b>3</b> EPIs, EPCs, equipe e executantes</div>
       <div class="step"><b>4</b> Gere o documento</div>
     </div>
-    <div class="linknote noprint">🔗 <b>Preencha sempre por este link.</b> Ele abre a ferramenta com a base de perigos mais recente — não reutilize cópias ou arquivos antigos salvos no computador, pois eles ficam desatualizados quando a base muda. O documento gerado traz a data de geração e a versão da base, para conferência na revisão. <span id="baseVersaoInfo"></span></div>
+    <div class="linknote noprint">🔗 <b>Abra sempre por este link</b>, ele traz a versão mais atualizada. <b>Não baixe nem guarde uma cópia desta página.</b> <span id="baseVersaoInfo"></span></div>
   </header>
 
   <!-- DADOS -->
   <section class="card">
     <h2><span class="n">1</span> Dados da APR</h2>
-    <p class="sub">São os campos do cabeçalho: número, dependência, local, datas e revisão.</p>
+    <p class="sub">Campos do cabeçalho.</p>
     <div class="grid">
       <label class="f"><span>Nº da APR *</span><input type="text" id="fNum" placeholder="Ex.: 002"></label>
-      <label class="f"><span>Empresa executante *</span><input type="text" id="fEmpresa" placeholder="Nome da empresa executante"></label>
-      <label class="f"><span>Dependência *</span><input type="text" id="fDep" placeholder="Nome da dependência / unidade"></label>
+      <label class="f"><span>Contratada executante *</span><input type="text" id="fEmpresa" placeholder="Nome da contratada executante"></label>
+      <label class="f"><span>Unidade Operacional *</span><input type="text" id="fDep" placeholder="Nome da unidade operacional"></label>
       <label class="f"><span>Local da Realização dos Trabalhos *</span><input type="text" id="fLocal" placeholder="Local onde o trabalho será realizado"></label>
       <label class="f"><span>Data de elaboração *</span><input type="date" id="fData"></label>
       <label class="f"><span>Revisão (nº)</span><input type="text" id="fRev" placeholder="Ex.: 00"></label>
       <label class="f"><span>Data da revisão</span><input type="date" id="fDataRev"></label>
       <label class="f"><span>Aprovador (nome)</span><input type="text" id="fAprov" placeholder="Nome do aprovador"></label>
     </div>
-    <label class="f" style="margin-top:12px"><span>Descrição das Atividades *</span><input type="text" id="fDescAtiv" placeholder="Descreva as atividades abrangidas por esta APR"></label>
+    <label class="f" style="margin-top:12px"><span>Descrição das Atividades *</span><input type="text" id="fDescAtiv" placeholder="Ex.: Soldagem e montagem de estruturas no galpão, com trabalho em altura"></label>
   </section>
 
   <!-- MONTAR ATIVIDADES -->
   <section class="card noprint">
     <h2><span class="n">2</span> Montar atividades da APR</h2>
-    <p class="sub">A <b>atividade é texto livre</b>: descreva do jeito que o serviço acontece (ex.: “Solda da estrutura de linha de vida”), sem precisar existir em nenhuma base — uma mesma atividade pode ser descrita de inúmeras formas e variar conforme o local. Quem vincula o restante é o <b>perigo</b>: escolha quantos perigos se aplicam àquela atividade naquele local, e as consequências e medidas de cada perigo já vêm vinculadas da base de perigos. A numeração sai automaticamente para rastreio: atividade <b>1</b> → perigos <b>1.1, 1.2, 1.3</b> na coluna seguinte → consequências <b>1.1.1, 1.1.2, 1.1.3</b> e <b>1.2.1</b> (cada coluna acrescenta um número) → medidas <b>1.1.1.1, 1.1.1.2</b> e <b>1.2.1.1</b>. Na atividade 2, recomeça do mesmo jeito: 2.1, 2.2, 2.1.1, 2.2.1…</p>
+    <p class="sub">Escreva a atividade e marque os perigos. Consequências e medidas vêm junto, com a numeração automática.</p>
 
-    <div class="nextitem" id="currentItemInfo">Preenchendo agora: Item 1 — nova atividade</div>
+    <div class="nextitem" id="currentItemInfo">Preenchendo agora: Item 1 - nova atividade</div>
     <label class="f" style="margin-top:12px"><span>Atividade / etapa * (texto livre)</span><textarea id="fAtividadeLivre" rows="2" placeholder="Ex.: Solda da estrutura de linha de vida no telhado do galpão"></textarea></label>
-    <div class="chips" id="ativChips">
+    <p class="hint" style="margin-top:10px">Toque numa sugestão para começar a escrever e ajuste o texto.</p>
+    <div class="chips" id="ativChips" style="margin-top:6px">
       <button class="chipbtn" type="button" data-txt="Trabalho em altura">Trabalho em altura</button>
       <button class="chipbtn" type="button" data-txt="Soldagem / trabalho a quente">Soldagem / trabalho a quente</button>
       <button class="chipbtn" type="button" data-txt="Montagem de andaime">Montagem de andaime</button>
@@ -208,13 +215,12 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
       <button class="chipbtn" type="button" data-txt="Movimentação manual de materiais">Movimentação manual de materiais</button>
       <button class="chipbtn" type="button" data-txt="Demolição">Demolição</button>
     </div>
-    <p class="hint">As sugestões são só atalhos para começar a escrever: toque para inserir, depois edite, complemente ou apague. A atividade <b>não</b> precisa estar na base e não limita os perigos que você pode escolher.</p>
 
-    <div class="searchrow">
+    <p style="margin:16px 0 0;font-weight:700;font-size:14.5px">↓ Filtre para achar o perigo, a lista não aparece sem filtro</p>
+    <div class="searchrow" style="margin-top:8px">
       <label class="f"><span>Buscar perigo na base</span><input type="text" id="busca" placeholder="Digite: queda, choque, solda, poeira, ruído…"></label>
       <label class="f"><span>Categoria do perigo</span><select id="selCategoria"></select></label>
     </div>
-    <p class="hint" id="hazCount" style="margin-top:10px"></p>
     <div id="riskArea"></div>
 
     <details class="addbox">
@@ -225,7 +231,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
         <label class="f"><span>Medidas preventivas (uma por linha)</span><textarea id="novaMedida" rows="2" placeholder="Uso de máscara de solda com lente adequada&#10;Biombo de proteção para terceiros"></textarea></label>
       </div>
       <div class="btnrow"><button class="btn" id="btnAddCustom" type="button">Enviar perigo personalizado para avaliação</button></div>
-      <p class="hint">O perigo personalizado <b>não entra direto na base principal</b>: ele vai para a <b>subbase de sugestões pendentes</b> (seção 5), com origem e data, para a equipe avaliar na versão mestre da ferramenta. Só depois de aprovado e incluído na base pela equipe é que ele aparece como sugestão aqui, numa próxima atualização desta página.</p>
+      <p class="hint">Vai para a subbase (seção 5), para avaliação. Não entra direto na base.</p>
     </details>
 
     <div class="btnrow">
@@ -233,14 +239,14 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
       <button class="btn" id="btnNext" type="button">Adicionar e próxima atividade →</button>
       <span class="count" id="selCount"></span>
     </div>
-    <p class="hint">“Adicionar e próxima atividade” grava esta atividade como o próximo item numerado da APR, limpa o campo da atividade, desmarca os perigos e abre um campo novo já identificado no quadro “Preenchendo agora: Item …” acima — aí é só descrever a atividade seguinte e escolher os perigos dela. Mesmo que a atividade seguinte tenha o mesmo nome de uma anterior, ela entra como um item novo e separado.</p>
+    <p class="hint">“Adicionar e próxima atividade” grava este item e abre o próximo.</p>
     <div id="itemsManager"></div>
   </section>
 
   <!-- EPIs / EQUIPE -->
   <section class="card noprint">
-    <h2><span class="n">3</span> EPIs, EPCs, procedimentos e equipe</h2>
-    <p class="sub">Marque o que se aplica — no documento as listas saem com ☑/☐. A equipe multidisciplinar vai na segunda folha do documento gerado.</p>
+    <h2><span class="n">3</span> EPIs, EPCs, procedimentos, equipe e executantes</h2>
+    <p class="sub">Marque o que se aplica.</p>
     <div class="epigrid">
       <div class="epicol"><h3>EPIs Aplicados</h3><div id="epiList"></div>
         <label class="f" style="margin-top:6px"><span>Outros EPIs (se marcou “Outros”)</span><input type="text" id="epiOutros" placeholder="Descreva"></label></div>
@@ -251,15 +257,24 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
     </div>
 
     <h3 style="margin-top:22px;font-size:15px">Equipe Multidisciplinar de Avaliação</h3>
-    <p class="sub">Nome e função de quem participou da elaboração. A assinatura é colhida no documento impresso.</p>
+    <p class="sub">Quem elaborou a APR. Nome e função.</p>
     <div id="teamRows"></div>
     <div class="btnrow"><button class="btn" id="btnAddMember" type="button">+ Adicionar pessoa</button></div>
+
+    <h3 style="margin-top:26px;font-size:15px">Executantes do trabalho</h3>
+    <p class="sub">Quem vai executar o trabalho. Preencha só quem você já sabe. O documento sai com linhas em branco para completar e assinar em campo.</p>
+    <div id="execRows"></div>
+    <div class="btnrow"><button class="btn" id="btnAddExecutante" type="button">+ Adicionar executante</button></div>
+    <div class="grid2" style="margin-top:14px">
+      <label class="f"><span>Linhas em branco de executantes no documento</span><input type="text" id="execBlankLines" inputmode="numeric" value="8" placeholder="Ex.: 8"></label>
+      <p class="hint" style="align-self:end;margin:0">Essas linhas saem vazias no documento, com Nome, Função, Contratada e Assinatura para preencher à mão em campo.</p>
+    </div>
   </section>
 
   <!-- DOCUMENTO -->
   <section class="card" id="docCard">
     <h2 class="noprint"><span class="n">4</span> Documento APR</h2>
-    <p class="sub noprint">Prévia do documento: cabeçalho, tabela de 5 colunas (Item, Etapas da Atividade, Perigos/Riscos, Consequências e Medidas Preventivas), listas de EPIs/EPCs/Procedimentos e folha da Equipe. Clique em qualquer texto da tabela para ajustar antes de gerar o arquivo.</p>
+    <p class="sub noprint">Confira a prévia e baixe. Toque num texto da tabela para ajustar.</p>
     <div class="docscroll"><div class="docsheet" id="docsheet"></div></div>
 
     <h3 class="noprint" style="margin-top:22px;font-size:15px">Checklist de revisão</h3>
@@ -268,49 +283,47 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
     <div class="btnrow noprint">
       <button class="btn primary" id="btnDoc" type="button">⬇ Baixar documento (.html)</button>
       <button class="btn" id="btnXlsx" type="button">⬇ Baixar em Excel (.xlsx)</button>
-      <button class="btn" id="btnCsv" type="button">⬇ Baixar planilha (.csv)</button>
-      <button class="btn" id="btnCopy" type="button">Copiar tabela</button>
       <button class="btn" id="btnSaveApr" type="button">💾 Salvar APR (.json)</button>
-      <label class="btn" for="fileApr" style="margin:0">⬆ Carregar APR</label>
+      <label class="btn" for="fileApr" style="margin:0">⬆ Carregar APR (.json)</label>
       <input type="file" id="fileApr" accept=".json,application/json" style="display:none">
       <button class="btn warn" id="btnClear" type="button">Limpar itens</button>
     </div>
-    <p class="hint noprint">O arquivo .html abre no navegador já formatado (paisagem), pronto para imprimir ou salvar em PDF — incluindo a folha da Equipe Multidisciplinar. O <b>.xlsx é a planilha do Excel</b>, com as 5 colunas da APR numa aba e a Equipe Multidisciplinar em outra, já com as colunas largas e o texto quebrado em linhas. O .csv também abre no Excel/Planilhas, em formato simples.</p>
-    <p class="hint noprint"><b>No celular:</b> ao gerar, aparece um quadro verde <b>“Arquivo pronto”</b> no pé da tela e ele fica aberto até você fechar. Se o arquivo não aparecer sozinho em Downloads, toque nesse quadro em <b>Compartilhar / Salvar em Arquivos</b> (no iPhone, escolha “Salvar em Arquivos”) ou em <b>Abrir arquivo</b> para ver a APR e salvar em PDF pelo navegador. Sem esse toque, o telefone pode bloquear o download automático e nada aparece.</p>
-    <p class="hint noprint"><b>Revisão por e-mail:</b> antes de fechar a página, clique em <b>Salvar APR</b> e guarde o arquivo .json — ele guarda tudo o que foi preenchido (cabeçalho, tabela, EPIs/EPCs/procedimentos e equipe). Se a revisão pedir correções, é só clicar em <b>Carregar APR</b>, abrir esse arquivo e o formulário volta preenchido: corrija apenas o que foi pedido e gere o documento de novo, sem começar do zero.</p>
+    <p class="hint noprint">HTML para imprimir ou salvar em PDF. Excel abre em planilha.</p>
+    <p class="hint noprint"><b>No celular:</b> use o quadro <b>“Arquivo pronto”</b>, no pé da tela, para abrir ou salvar.</p>
+    <p class="hint noprint"><b>Para retomar depois:</b> salve em <b>Salvar APR (.json)</b> e, ao voltar, abra esse arquivo em <b>Carregar APR (.json)</b>. Sem ele, o preenchimento se perde ao fechar a página.</p>
   </section>
 
   <!-- SUBBASE / SUGESTÕES PENDENTES -->
   <section class="card noprint">
-    <h2><span class="n">5</span> Subbase — sugestões pendentes de avaliação</h2>
-    <p class="sub">Tudo o que é inserido manualmente (perigo personalizado da seção 2 ou registro aqui) cai nesta subbase, <b>fora da base principal</b>, com origem e data. Inseriu algo errado? Você pode <b>editar ou excluir qualquer item pendente aqui mesmo</b> — cada consequência e cada medida aparece numa linha própria da lista, para conferir e corrigir. Esta versão da ferramenta é <b>só de preenchimento</b>: ela não edita a base principal. A equipe avalia os pendentes na <b>versão mestre</b> da ferramenta (só da equipe) e o que for aprovado entra na base numa próxima atualização desta página. Exporte a subbase (JSON ou Excel) e envie para a equipe avaliar. Itens pendentes <b>não</b> aparecem como sugestão na seção 2 enquanto não forem aprovados.</p>
+    <h2><span class="n">5</span> Subbase - sugestões pendentes de avaliação</h2>
+    <p class="sub">Só o que foi incluído à mão fica aqui, fora da base. Incluiu um item? Exporte a subbase e clique em <b>“Avisar a equipe por e-mail”</b>, anexando o arquivo - <b>sem esse aviso, a equipe não recebe o item</b>.</p>
     <p class="hint" id="pendCount" style="margin-top:10px"></p>
     <div id="pendList"></div>
-    <div class="btnrow"><button class="btn" id="btnExpSub" type="button">⬇ Exportar subbase (JSON)</button><button class="btn" id="btnExpSubXlsx" type="button">⬇ Exportar subbase em Excel (.xlsx)</button></div>
+    <div class="btnrow"><button class="btn primary" id="btnAvisarEquipe" type="button" disabled>✉ Avisar a equipe por e-mail</button><button class="btn" id="btnExpSub" type="button">⬇ Exportar subbase (JSON)</button><button class="btn" id="btnExpSubXlsx" type="button">⬇ Exportar subbase em Excel (.xlsx)</button></div>
+    <p class="hint">O botão abre seu e-mail já preenchido para <b>smaoperacoes@outlook.com</b>. Anexe a subbase exportada e envie.</p>
     <details class="addbox">
       <summary>+ Registrar inclusão manual para avaliação</summary>
       <div class="grid">
         <label class="f"><span>Perigo / Risco</span><input type="text" id="sbPerigo" placeholder="Ex.: Exposição a radiação ultravioleta de arco de solda"></label>
         <label class="f"><span>Categoria</span><input type="text" id="sbCat" placeholder="Ex.: Trabalho a quente"></label>
-        <label class="f"><span>Origem / quem incluiu</span><input type="text" id="sbOrigem" placeholder="Ex.: Inclusão manual — empresa X, campo"></label>
+        <label class="f"><span>Origem / quem incluiu</span><input type="text" id="sbOrigem" placeholder="Ex.: Inclusão manual - contratada X, campo"></label>
       </div>
       <div class="grid2">
         <label class="f"><span>Consequências (uma por linha)</span><textarea id="sbCons" rows="3" placeholder="Queimadura ocular"></textarea></label>
         <label class="f"><span>Medidas preventivas (uma por linha)</span><textarea id="sbMed" rows="3" placeholder="Uso de máscara de solda adequada"></textarea></label>
       </div>
-      <p class="hint">As medidas são distribuídas entre as consequências na ordem informada; quem promover pode ajustar o vínculo exato (ou marcar como geral do perigo) no editor da base principal.</p>
       <div class="btnrow"><button class="btn primary" id="btnSbAdd" type="button">Registrar na subbase</button></div>
     </details>
   </section>
 
-  <footer>Base inicial de perigos frequentes e genéricos de obras e manutenção industrial, organizada por categoria. Ajuste os textos à realidade de cada serviço e de cada local antes de liberar o trabalho.</footer>
+  <footer>Confira os textos à realidade do serviço antes de liberar o trabalho.</footer>
 </div>
 <div class="dlpanel" id="dlPanel" role="dialog" aria-label="Arquivo pronto para baixar">
   <button class="iconbtn dlclose" id="dlClose" type="button" title="Fechar">✕</button>
   <h3>✅ Arquivo pronto</h3>
   <div class="dlname" id="dlName"></div>
-  <p id="dlHint">Se ele <b>não apareceu sozinho</b> no seu telefone, toque em um dos botões abaixo — no celular o download automático costuma ser bloqueado pelo navegador/app, e é esse toque direto que faz o arquivo abrir ou salvar.</p>
-  <p><b>No iPhone:</b> toque em <b>Compartilhar / Salvar</b> e escolha <b>“Salvar em Arquivos”</b>. Para o documento, você também pode tocar em <b>Abrir arquivo</b>, conferir a APR e usar o compartilhar do navegador para salvar em PDF.</p>
+  <p id="dlHint">Se não salvou sozinho, use os botões abaixo.</p>
+  <p><b>No iPhone:</b> <b>Compartilhar / Salvar</b> → <b>“Salvar em Arquivos”</b>.</p>
   <div class="btnrow">
     <button class="btn primary" id="dlShare" type="button">↗ Compartilhar / Salvar em Arquivos</button>
     <a class="btn" id="dlOpen" href="#" target="_blank" rel="noopener">📂 Abrir arquivo</a>
@@ -324,139 +337,19 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 /* ============ BASE DE DADOS ROBUSTA DE PERIGOS ============
    A unidade de vínculo é o PERIGO: cada perigo traz suas consequências e
    suas medidas preventivas. A atividade é texto livre e NÃO está nesta base.
-   Categorias genéricas de obras e manutenção industrial — sem dados de empresas. */
-var BASE_VERSAO = "04/12/2026";
-var PERIGOS = [
-/* ---- Trabalho em altura ---- */
-{ perigo:"Queda de pessoas de nível diferente", categoria:"Trabalho em altura", consequencias:["Fraturas e contusões","Traumatismo cranioencefálico","Morte"], medidas:["Uso de cinto de segurança tipo paraquedista com talabarte duplo, ancorado em ponto certificado (NR-35)","Inspeção do cinto e dos talabartes antes do uso, registrada em checklist","Linha de vida ou ponto de ancoragem instalado e verificado antes do acesso","Proibido trabalhar em altura com chuva, vento forte ou superfície molhada","Trabalhadores treinados e autorizados conforme NR-35"]},
-{ perigo:"Queda de materiais e ferramentas de altura", categoria:"Trabalho em altura", consequencias:["Lesões em trabalhadores abaixo da área","Danos materiais"], medidas:["Ferramentas amarradas ou transportadas em bolsas apropriadas","Isolamento e sinalização da área abaixo do trabalho","Uso de capacete com jugular por todos na área","Içamento de materiais por corda e balde, nunca arremessados"]},
-{ perigo:"Ruptura ou desabamento de superfície de apoio (telha frágil, estrutura comprometida)", categoria:"Trabalho em altura", consequencias:["Queda de nível diferente","Fraturas graves","Morte"], medidas:["Avaliação prévia da estrutura por profissional habilitado","Uso de pranchas ou plataformas de distribuição de carga sobre superfícies frágeis","Sinalização e interdição das áreas frágeis ou comprometidas"]},
-{ perigo:"Queda durante montagem e desmontagem de andaime", categoria:"Trabalho em altura", consequencias:["Fraturas e traumatismo","Morte"], medidas:["Montagem somente por trabalhadores treinados, com cinto ancorado durante todo o processo","Andaime conforme projeto/fabricante, com guarda-corpo, rodapé e piso completo","Liberação do andaime com checklist e placa de identificação antes do uso"]},
-{ perigo:"Desabamento de andaime ou estrutura temporária", categoria:"Trabalho em altura", consequencias:["Queda de nível e soterramento parcial","Lesões graves","Morte"], medidas:["Base firme, com sapatas e travamento diagonal completo","Proibido alterar ou remover travamentos sem autorização","Respeito à carga máxima do piso de trabalho"]},
-/* ---- Eletricidade ---- */
-{ perigo:"Choque elétrico por contato direto ou indireto", categoria:"Eletricidade", consequencias:["Queimaduras","Parada cardiorrespiratória","Morte"], medidas:["Desenergização, bloqueio e etiquetagem do circuito (LOTO) com teste de ausência de tensão","Somente eletricistas habilitados e autorizados (NR-10)","Uso de luvas isolantes da classe adequada e ferramentas isoladas","Aterramento temporário quando aplicável"]},
-{ perigo:"Arco elétrico", categoria:"Eletricidade", consequencias:["Queimaduras graves","Lesões oculares","Morte"], medidas:["Trabalho desenergizado sempre que possível; energizado somente com autorização formal (NR-10)","Vestimenta antichama, protetor facial e luvas isolantes compatíveis com o nível de energia","Delimitação da zona de risco e da zona controlada"]},
-{ perigo:"Curto-circuito e incêndio de origem elétrica", categoria:"Eletricidade", consequencias:["Queimaduras","Danos materiais e interrupção do serviço"], medidas:["Inspeção prévia de cabos, extensões e quadros; retirar itens danificados","Proibido emendar cabos ou usar extensões danificadas","Quadro elétrico com disjuntor DR funcional"]},
-/* ---- Trabalho a quente ---- */
-{ perigo:"Incêndio e explosão em trabalho a quente (solda, corte, esmerilhamento)", categoria:"Trabalho a quente", consequencias:["Queimaduras graves","Danos materiais","Morte"], medidas:["Permissão de Trabalho a Quente (PT) emitida antes do início","Retirada de inflamáveis num raio de 10 m ou proteção com manta antichama","Extintor adequado próximo e observador de incêndio durante e 30 min após o trabalho","Verificação de ausência de gases e vapores inflamáveis na área"]},
-{ perigo:"Queimaduras e projeção de partículas incandescentes", categoria:"Trabalho a quente", consequencias:["Queimaduras","Lesões oculares"], medidas:["Uso de máscara de solda, avental, luvas de raspa, perneira e mangote","Biombo de proteção para não expor terceiros à radiação do arco","Área isolada e sinalizada"]},
-{ perigo:"Inalação de fumos metálicos", categoria:"Trabalho a quente", consequencias:["Intoxicação","Doenças respiratórias"], medidas:["Ventilação local exaustora ou trabalho em área aberta e ventilada","Uso de respirador PFF2 quando a ventilação for insuficiente"]},
-/* ---- Espaço confinado ---- */
-{ perigo:"Atmosfera deficiente em oxigênio ou com gases tóxicos/explosivos", categoria:"Espaço confinado", consequencias:["Asfixia e intoxicação","Explosão","Morte"], medidas:["Permissão de Entrada e Trabalho (PET) conforme NR-33","Medição da atmosfera antes e durante o trabalho (O₂, LEL, H₂S, CO)","Ventilação forçada contínua no interior do espaço","Vigia posicionado na entrada durante todo o trabalho, com comunicação permanente"]},
-{ perigo:"Afogamento ou engolfamento por material armazenado", categoria:"Espaço confinado", consequencias:["Afogamento ou soterramento","Morte"], medidas:["Bloqueio e etiquetagem de linhas e equipamentos que alimentam o espaço (LOTO)","Esvaziamento e limpeza prévia do reservatório ou tanque"]},
-{ perigo:"Dificuldade de resgate em emergência em espaço confinado", categoria:"Espaço confinado", consequencias:["Agravamento de lesões","Morte"], medidas:["Plano de resgate definido, com tripé, guincho e cinto apropriados","Equipe de resgate treinada e acionável antes do início do trabalho"]},
-/* ---- Escavação ---- */
-{ perigo:"Soterramento por desmoronamento de escavação", categoria:"Escavação", consequencias:["Soterramento","Fraturas","Morte"], medidas:["Escoramento ou taludamento das paredes conforme profundidade e tipo de solo (NR-18)","Escavações acima de 1,25 m com escoramento verificado","Material escavado depositado a pelo menos 1 m da borda","Inspeção diária da escavação e após chuvas"]},
-{ perigo:"Rompimento de redes enterradas (elétrica, gás, água, fibra)", categoria:"Escavação", consequencias:["Choque elétrico","Vazamento de gás e incêndio","Inundação da escavação"], medidas:["Consulta prévia às plantas de interferências e sondagem manual inicial","Escavação mecanizada proibida próxima a redes identificadas","Sinalização das redes localizadas antes de avançar"]},
-{ perigo:"Queda de pessoas ou veículos dentro da escavação", categoria:"Escavação", consequencias:["Fraturas","Atropelamento","Morte"], medidas:["Isolamento com tapumes ou barreiras e sinalização, inclusive noturna","Passarelas com guarda-corpo para travessia de pedestres","Sinaleiro para manobras de máquinas próximas à borda"]},
-/* ---- Içamento e movimentação de cargas ---- */
-{ perigo:"Queda de carga içada", categoria:"Içamento e movimentação de cargas", consequencias:["Esmagamento","Fraturas","Morte"], medidas:["Plano de rigging para cargas críticas, elaborado por profissional habilitado","Inspeção de cintas, cabos, manilhas e ganchos antes do içamento; retirar itens danificados","Carga guiada por cabo-guia; proibido passar ou permanecer sob carga suspensa","Capacidade do equipamento compatível com o peso e o raio de operação"]},
-{ perigo:"Tombamento de guindaste ou equipamento de içamento", categoria:"Içamento e movimentação de cargas", consequencias:["Danos materiais","Lesões graves","Morte"], medidas:["Patolamento sobre pranchões em solo firme e nivelado","Respeito à tabela de carga do equipamento","Suspender a operação com vento acima do limite do fabricante"]},
-{ perigo:"Esmagamento de membros durante amarração e movimentação de carga", categoria:"Içamento e movimentação de cargas", consequencias:["Esmagamento","Amputação"], medidas:["Equipe treinada e sinaleiro único identificado","Comunicação por sinais padronizados ou rádio","Luvas de proteção e posicionamento fora da zona de esmagamento"]},
-/* ---- Máquinas, equipamentos e ferramentas ---- */
-{ perigo:"Aprisionamento ou contato com partes móveis de máquinas", categoria:"Máquinas e equipamentos", consequencias:["Amputação","Fraturas","Morte"], medidas:["Proteções fixas das partes móveis instaladas e íntegras (NR-12)","Bloqueio e etiquetagem (LOTO) antes de manutenção ou desobstrução","Proibido usar roupas soltas, adornos e luvas próximo a eixos rotativos","Botão de parada de emergência testado e acessível"]},
-{ perigo:"Partida inesperada ou energia residual (hidráulica, pneumática, mecânica)", categoria:"Máquinas e equipamentos", consequencias:["Esmagamento e amputação","Morte"], medidas:["Bloqueio e etiquetagem (LOTO) de todas as fontes de energia antes da intervenção","Despressurização e alívio de energia acumulada antes do trabalho","Teste de energia zero antes de iniciar a intervenção"]},
-{ perigo:"Projeção de peças, discos e partículas", categoria:"Máquinas e equipamentos", consequencias:["Lesões oculares","Cortes e perfurações"], medidas:["Uso de óculos de proteção ou protetor facial","Verificação do disco ou ferramenta antes da partida (trincas, fixação, rotação compatível)","Proibido retirar a coifa de proteção da esmerilhadeira"]},
-{ perigo:"Corte ou perfuração por ferramentas manuais e portáteis", categoria:"Máquinas e equipamentos", consequencias:["Cortes e perfurações","Infecção da ferida"], medidas:["Ferramentas adequadas à tarefa, inspecionadas e em bom estado","Uso de luvas adequadas ao material manuseado","Transporte de ferramentas cortantes em bainha ou caixa apropriada"]},
-{ perigo:"Vibração de ferramentas e equipamentos", categoria:"Máquinas e equipamentos", consequencias:["Distúrbios circulatórios e neurológicos nas mãos","LER/DORT"], medidas:["Rodízio de trabalhadores e pausas programadas","Ferramentas com manutenção em dia e cabos antivibração quando disponíveis","Luvas antivibração em trabalhos prolongados"]},
-{ perigo:"Ruptura de mangueiras ou linhas pressurizadas (chicoteamento)", categoria:"Máquinas e equipamentos", consequencias:["Lesões por impacto da mangueira","Lesões oculares"], medidas:["Inspeção de mangueiras, conexões e abraçadeiras antes do uso","Uso de cabos ou correntes de segurança (anti-chicote) nas conexões","Despressurização antes de desconectar qualquer linha"]},
-/* ---- Produtos químicos e poeiras ---- */
-{ perigo:"Contato de produtos químicos com pele e olhos e inalação de vapores", categoria:"Produtos químicos", consequencias:["Queimaduras químicas e dermatites","Intoxicação"], medidas:["FISPQ consultada antes do uso; EPIs definidos pela FISPQ (luvas, óculos, avental, respirador)","Lava-olhos e chuveiro de emergência acessíveis e desobstruídos","Produtos em recipientes rotulados; proibido reutilizar embalagens de alimentos"]},
-{ perigo:"Vazamento, derramamento ou reação química", categoria:"Produtos químicos", consequencias:["Incêndio","Contaminação ambiental","Intoxicação"], medidas:["Produtos incompatíveis armazenados separados","Kit de contenção de vazamentos disponível no local","Somente pessoal treinado manipula os produtos"]},
-{ perigo:"Inalação de poeiras e sílica (corte, demolição, varrição a seco)", categoria:"Produtos químicos", consequencias:["Silicose","Doenças respiratórias"], medidas:["Umidificação do material ou ventilação exaustora no ponto de geração","Respirador PFF2/PFF3 e óculos vedados","Proibida a varrição a seco de poeiras minerais"]},
-{ perigo:"Inalação de névoas de pintura e vapores de solventes", categoria:"Produtos químicos", consequencias:["Intoxicação","Irritação de vias aéreas e olhos"], medidas:["Uso de respirador com filtro químico adequado ao solvente","Ventilação do local; pintura em área aberta sempre que possível","FISPQ dos produtos disponível e conhecida pela equipe"]},
-{ perigo:"Incêndio por líquidos e gases inflamáveis", categoria:"Produtos químicos", consequencias:["Queimaduras graves","Danos materiais","Morte"], medidas:["Proibido fumar e gerar faíscas na área; equipamentos elétricos adequados à área classificada","Armazenamento de inflamáveis longe de fontes de ignição, em recipientes fechados","Extintor adequado próximo ao local de trabalho"]},
-{ perigo:"Projeção de abrasivos em jateamento", categoria:"Produtos químicos", consequencias:["Lesões oculares e cutâneas"], medidas:["Capuz de jateamento com ar mandado e vestimenta completa","Área isolada; terceiros fora do raio de projeção"]},
-/* ---- Ergonomia e esforço físico ---- */
-{ perigo:"Lesões musculoesqueléticas por levantamento e transporte manual de peso", categoria:"Ergonomia e esforço físico", consequencias:["Lombalgia e distensões","LER/DORT"], medidas:["Limite de peso por trabalhador respeitado; cargas pesadas com ajuda ou meio mecânico (NR-17)","Treinamento de levantamento seguro (pernas, carga junto ao corpo)","Pausas e rodízio em tarefas repetitivas"]},
-{ perigo:"Posturas inadequadas e movimentos repetitivos", categoria:"Ergonomia e esforço físico", consequencias:["LER/DORT","Dores musculares crônicas"], medidas:["Adequação da altura e do alcance do posto de trabalho","Pausas programadas e rodízio de tarefas","Orientação postural à equipe antes do início (DDS)"]},
-/* ---- Ambiente de trabalho ---- */
-{ perigo:"Exposição a ruído excessivo", categoria:"Ambiente de trabalho", consequencias:["Perda auditiva induzida por ruído","Estresse e dificuldade de comunicação"], medidas:["Uso de protetor auricular adequado ao nível de ruído","Sinalização das áreas ruidosas","Enclausuramento ou distanciamento da fonte sempre que possível"]},
-{ perigo:"Exposição ao calor e estresse térmico", categoria:"Ambiente de trabalho", consequencias:["Desidratação e exaustão pelo calor","Desmaio"], medidas:["Água potável fresca disponível e pausas em local sombreado","Regime de trabalho/descanso conforme a exposição","Roupas leves e orientação sobre sinais de exaustão pelo calor"]},
-{ perigo:"Exposição à radiação solar, intempéries e descargas atmosféricas", categoria:"Ambiente de trabalho", consequencias:["Queimaduras solares e insolação","Acidentes durante temporais"], medidas:["Protetor solar, chapéu com aba e pausas à sombra","Suspensão dos trabalhos externos durante descargas atmosféricas","Roupa de chuva e calçado adequado em dias chuvosos"]},
-{ perigo:"Picadas de animais peçonhentos e insetos", categoria:"Ambiente de trabalho", consequencias:["Envenenamento","Reações alérgicas graves"], medidas:["Inspeção prévia do local e remoção segura de entulho e vegetação","Uso de perneira, bota e luvas em áreas de vegetação ou entulho","Orientação à equipe: não manusear animais e comunicar qualquer ocorrência"]},
-{ perigo:"Exposição a agentes biológicos (esgoto, resíduos, água contaminada)", categoria:"Ambiente de trabalho", consequencias:["Infecções e doenças de veiculação hídrica","Dermatites"], medidas:["Uso de luvas impermeáveis, botas e avental; higiene das mãos após o trabalho","Vacinação da equipe conforme risco (ex.: hepatite, tétano)","Proibido comer ou beber na área contaminada"]},
-{ perigo:"Iluminação deficiente no local de trabalho", categoria:"Ambiente de trabalho", consequencias:["Quedas e erros operacionais","Fadiga visual"], medidas:["Iluminação suplementar portátil em áreas escuras","Verificação da iluminação antes de trabalhos noturnos ou em ambientes fechados"]},
-/* ---- Trânsito, veículos e movimentação ---- */
-{ perigo:"Atropelamento por veículos e máquinas em movimento", categoria:"Trânsito e veículos", consequencias:["Fraturas e traumatismo","Morte"], medidas:["Sinalização viária e plano de circulação interna definidos","Colete de alta visibilidade para toda a equipe","Sinaleiro com bastão ou rádio nas interferências com o tráfego","Barreiras físicas entre a frente de trabalho e a via sempre que possível"]},
-{ perigo:"Colisão ou tombamento de veículos e equipamentos móveis", categoria:"Trânsito e veículos", consequencias:["Lesões graves","Danos materiais","Morte"], medidas:["Operadores habilitados e autorizados; checklist do equipamento antes do uso","Velocidade reduzida e rotas definidas dentro do canteiro","Proibido transportar pessoas em partes não destinadas a isso"]},
-{ perigo:"Queda de pessoas de veículos, caçambas e plataformas", categoria:"Trânsito e veículos", consequencias:["Fraturas","Traumatismo"], medidas:["Acesso por escadas ou degraus do próprio equipamento; proibido saltar","Guarda-corpo em plataformas de trabalho sobre veículos","Cinto ancorado em trabalhos sobre caçambas e carrocerias"]},
-/* ---- Ordem, limpeza e quedas no mesmo nível ---- */
-{ perigo:"Escorregão, tropeço e queda no mesmo nível", categoria:"Ordem e limpeza", consequencias:["Entorses e fraturas","Contusões"], medidas:["Área limpa e organizada; materiais fora das rotas de circulação","Cabos e mangueiras elevados ou protegidos nas passagens","Limpeza imediata de derramamentos de óleo e água"]},
-{ perigo:"Queda de objetos armazenados ou empilhamento instável", categoria:"Ordem e limpeza", consequencias:["Lesões por impacto","Esmagamento de pés"], medidas:["Empilhamento estável, com altura limitada e base firme","Materiais pesados armazenados na parte inferior","Uso de botina com biqueira e capacete na área de armazenagem"]},
-{ perigo:"Trabalho solitário ou em local isolado", categoria:"Ordem e limpeza", consequencias:["Demora no socorro em caso de acidente","Agravamento de lesões"], medidas:["Comunicação programada com a supervisão em intervalos definidos","Proibido trabalho solitário em atividades de risco elevado (altura, espaço confinado, eletricidade)","Meio de comunicação testado antes do início"]},
-{ perigo:"Interferência com terceiros e público externo", categoria:"Ordem e limpeza", consequencias:["Lesões em terceiros","Danos a bens de terceiros"], medidas:["Área isolada com tapumes e sinalização visível ao público","Vigia nas interfaces com circulação de terceiros","Trabalhos com projeção ou içamento somente com a área livre de terceiros"]},
-/* ---- Demolição e estruturas ---- */
-{ perigo:"Desabamento descontrolado de estruturas em demolição", categoria:"Demolição", consequencias:["Soterramento","Lesões graves","Morte"], medidas:["Plano de demolição elaborado por profissional habilitado, com sequência definida","Demolição de cima para baixo, sem remoção de elementos de sustentação fora da sequência","Área isolada com raio de segurança e vigia permanente","Levantamento prévio de materiais perigosos (ex.: amianto) antes do início"]}
-];
-
-/* ============ VÍNCULO MEDIDA -> CONSEQUÊNCIA ============
-   Cada medida pertence a UMA consequência (consIdx) ou é geral do perigo (consIdx = -1,
-   numerada x.x.0.1, x.x.0.2...). A base inicial distribui as medidas entre as
-   consequências na ordem; a equipe revisa/ajusta o vínculo na versão mestre da ferramenta. */
-function distribuirMedidas(textos, numCons){
-  var arr = (textos||[]).map(String).filter(function(t){return t.trim();});
-  if(!arr.length) return [];
-  if(numCons<=0) return arr.map(function(t){ return {texto:t, consIdx:-1}; });
-  if(numCons===1) return arr.map(function(t){ return {texto:t, consIdx:0}; });
-  var chunk = Math.ceil(arr.length/numCons);
-  return arr.map(function(t,i){ var idx=Math.floor(i/chunk); if(idx>=numCons) idx=numCons-1; return {texto:t, consIdx:idx}; });
-}
-function normalizePerigo(p){
-  var cons = (p.consequencias||[]).map(String);
-  var mv = null;
-  if(Array.isArray(p.medidasVinculadas) && p.medidasVinculadas.length){
-    mv = p.medidasVinculadas.map(function(m){
-      if(typeof m==="string") return {texto:m, consIdx:-1};
-      var idx = (typeof m.consIdx==="number") ? m.consIdx : -1;
-      if(idx>=cons.length) idx=-1;
-      return {texto:String((m.texto!=null?m.texto:(m.t||""))), consIdx:idx};
-    }).filter(function(m){ return m.texto.trim(); });
-  } else if(Array.isArray(p.medidas) && p.medidas.length && typeof p.medidas[0]==="object"){
-    mv = p.medidas.map(function(m){ var idx=(typeof m.consIdx==="number")?m.consIdx:-1; if(idx>=cons.length) idx=-1; return {texto:String(m.texto||""), consIdx:idx}; }).filter(function(m){ return m.texto.trim(); });
-  } else if(Array.isArray(p.medidas)){
-    mv = distribuirMedidas(p.medidas, cons.length);
-  } else { mv = []; }
-  return { perigo:String(p.perigo||""), categoria:String(p.categoria||"Geral"), consequencias:cons, medidasVinculadas:mv };
-}
-PERIGOS = PERIGOS.map(normalizePerigo);
-function medidasTextos(p){ return (p.medidasVinculadas||[]).map(function(m){ return m.texto; }); }
-/* Normaliza um perigo já gravado numa APR (formato novo ou antigo) */
-function ensureRowPerigo(p){
-  var cons = (p.consequencias||[]).map(String);
-  var gerais = Array.isArray(p.medidasGerais) ? p.medidasGerais.map(String) : [];
-  var porCons = null;
-  if(Array.isArray(p.medidasPorCons)){
-    porCons = cons.map(function(_,k){ return Array.isArray(p.medidasPorCons[k]) ? p.medidasPorCons[k].map(String) : []; });
-  } else if(Array.isArray(p.medidasVinculadas) && p.medidasVinculadas.length){
-    porCons = cons.map(function(){ return []; });
-    p.medidasVinculadas.forEach(function(m){
-      var t = typeof m==="string" ? m : String(m.texto||"");
-      if(!t) return;
-      if(typeof m==="object" && m.consIdx===-1) gerais.push(t);
-      else if(typeof m==="object" && porCons[m.consIdx]) porCons[m.consIdx].push(t);
-      else if(porCons.length) porCons[0].push(t); else gerais.push(t);
-    });
-  } else if(Array.isArray(p.medidas)){
-    var dist = distribuirMedidas(p.medidas, cons.length);
-    porCons = cons.map(function(){ return []; });
-    dist.forEach(function(m){ if(m.consIdx>=0 && porCons[m.consIdx]) porCons[m.consIdx].push(m.texto); else gerais.push(m.texto); });
-  } else { porCons = cons.map(function(){ return []; }); }
-  var flat = gerais.slice();
-  porCons.forEach(function(list){ list.forEach(function(t){ flat.push(t); }); });
-  return { perigo:String(p.perigo||""), consequencias:cons, medidasGerais:gerais, medidasPorCons:porCons, medidas:flat };
-}
-
-/* ============ LISTAS PADRÃO: EPIs / EPCs / Procedimentos ============ */
-var EPIS = ["Óculos de Segurança Proteção Frontal de Impacto","Óculos de Segurança Ampla Visão","Botina com Biqueira de Composite","Perneira em Polímero com Proteção de Impacto","Luva de Proteção Mecânica / Vibração","Protetor Auricular","Protetor Facial","Avental de Raspa","Capacete Classe B com jugular","Máscara de Solda","Cinto de Segurança Tipo Paraquedista","Talabarte Duplo","Luva Impermeável / PVC","Avental Impermeável Anti Estático (PVC/Nitrílica)","Macacão Impermeável Anti Estático","Outros:"];
+   Categorias genéricas de obras e manutenção industrial - sem dados de empresas. */
+var BASE_VERSAO = "07/12/2026";
+var PERIGOS = [{"perigo":"Queda de pessoas de nível diferente","categoria":"Trabalho em altura","consequencias":["Fraturas e contusões","Traumatismo craniano","Morte"],"medidasVinculadas":[{"texto":"Uso de cinto de segurança tipo paraquedista com talabarte duplo, ancorado em ponto certificado (NR-35)","consIdx":0},{"texto":"Inspeção do cinto e dos talabartes antes do uso, registrada em checklist","consIdx":0},{"texto":"Linha de vida ou ponto de ancoragem instalado e verificado antes do acesso","consIdx":1},{"texto":"Proibido trabalhar em altura com chuva, vento forte ou superfície molhada","consIdx":1},{"texto":"Trabalhadores treinados e autorizados conforme NR-35","consIdx":2}]},{"perigo":"Queda de materiais e ferramentas de altura","categoria":"Trabalho em altura","consequencias":["Lesões em trabalhadores abaixo da área","Danos materiais"],"medidasVinculadas":[{"texto":"Ferramentas amarradas ou transportadas em bolsas apropriadas","consIdx":0},{"texto":"Isolamento e sinalização da área abaixo do trabalho","consIdx":0},{"texto":"Uso de capacete com jugular por todos na área","consIdx":1},{"texto":"Içamento de materiais por corda e balde, nunca arremessados","consIdx":1}]},{"perigo":"Ruptura ou desabamento de superfície de apoio (telha frágil, estrutura comprometida)","categoria":"Trabalho em altura","consequencias":["Queda de nível diferente","Fraturas graves","Morte"],"medidasVinculadas":[{"texto":"Avaliação prévia da estrutura por profissional habilitado","consIdx":0},{"texto":"Uso de pranchas ou plataformas de distribuição de carga sobre superfícies frágeis","consIdx":1},{"texto":"Sinalização e interdição das áreas frágeis ou comprometidas","consIdx":2}]},{"perigo":"Queda durante montagem e desmontagem de andaime","categoria":"Trabalho em altura","consequencias":["Fraturas e traumatismo craniano","Morte"],"medidasVinculadas":[{"texto":"Montagem somente por trabalhadores treinados, com cinto ancorado durante todo o processo","consIdx":0},{"texto":"Andaime conforme projeto/fabricante, com guarda-corpo, rodapé e piso completo","consIdx":0},{"texto":"Liberação do andaime com checklist e placa de identificação antes do uso","consIdx":1}]},{"perigo":"Desabamento de andaime ou estrutura temporária","categoria":"Trabalho em altura","consequencias":["Queda de nível e soterramento","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Base firme, com sapatas e travamento diagonal completo","consIdx":0},{"texto":"Proibido alterar ou remover travamentos sem autorização","consIdx":1},{"texto":"Respeito à carga máxima do piso de trabalho","consIdx":2}]},{"perigo":"Choque elétrico por contato direto ou indireto","categoria":"Eletricidade","consequencias":["Queimaduras","Parada cardiorrespiratória","Morte"],"medidasVinculadas":[{"texto":"Desenergização, bloqueio e etiquetagem do circuito (LOTO) com teste de ausência de tensão","consIdx":0},{"texto":"Somente eletricistas habilitados e autorizados (NR-10)","consIdx":0},{"texto":"Uso de luvas isolantes da classe adequada e ferramentas isoladas","consIdx":1},{"texto":"Aterramento temporário quando aplicável","consIdx":1}]},{"perigo":"Arco elétrico","categoria":"Eletricidade","consequencias":["Queimaduras graves","Lesões oculares","Morte"],"medidasVinculadas":[{"texto":"Trabalho desenergizado sempre que possível; energizado somente com autorização formal (NR-10)","consIdx":0},{"texto":"Vestimenta antichama, protetor facial e luvas isolantes compatíveis com o nível de energia","consIdx":1},{"texto":"Delimitação da zona de risco e da zona controlada","consIdx":2}]},{"perigo":"Curto-circuito e incêndio de origem elétrica","categoria":"Eletricidade","consequencias":["Queimaduras","Danos materiais e interrupção do serviço"],"medidasVinculadas":[{"texto":"Inspeção prévia de cabos, extensões e quadros; retirar itens danificados","consIdx":0},{"texto":"Proibido emendar cabos ou usar extensões danificadas","consIdx":0},{"texto":"Quadro elétrico com disjuntor DR funcional","consIdx":1}]},{"perigo":"Incêndio e explosão em trabalho a quente (solda, corte, esmerilhamento)","categoria":"Trabalho a quente","consequencias":["Queimaduras graves","Danos materiais","Morte"],"medidasVinculadas":[{"texto":"Permissão de Trabalho a Quente (PT) emitida antes do início","consIdx":0},{"texto":"Retirada de inflamáveis num raio de 10 m ou proteção com manta antichama","consIdx":0},{"texto":"Extintor adequado próximo e observador de incêndio durante e 30 min após o trabalho","consIdx":1},{"texto":"Verificação de ausência de gases e vapores inflamáveis na área","consIdx":1}]},{"perigo":"Queimaduras e projeção de partículas incandescentes","categoria":"Trabalho a quente","consequencias":["Queimaduras","Lesões oculares"],"medidasVinculadas":[{"texto":"Uso de máscara de solda, avental, luvas de raspa, perneira e mangote","consIdx":0},{"texto":"Biombo de proteção para não expor terceiros à radiação do arco","consIdx":0},{"texto":"Área isolada e sinalizada","consIdx":1}]},{"perigo":"Inalação de fumos metálicos","categoria":"Trabalho a quente","consequencias":["Intoxicação","Doenças respiratórias"],"medidasVinculadas":[{"texto":"Ventilação local exaustora ou trabalho em área aberta e ventilada","consIdx":0},{"texto":"Uso de respirador PFF2 quando a ventilação for insuficiente","consIdx":1}]},{"perigo":"Atmosfera deficiente em oxigênio ou com gases tóxicos/explosivos","categoria":"Espaço confinado","consequencias":["Asfixia e intoxicação","Explosão","Morte"],"medidasVinculadas":[{"texto":"Permissão de Entrada e Trabalho (PET) conforme NR-33","consIdx":0},{"texto":"Medição da atmosfera antes e durante o trabalho (O₂, LEL, H₂S, CO)","consIdx":0},{"texto":"Ventilação forçada contínua no interior do espaço","consIdx":1},{"texto":"Vigia posicionado na entrada durante todo o trabalho, com comunicação permanente","consIdx":1}]},{"perigo":"Afogamento ou engolfamento por material armazenado","categoria":"Espaço confinado","consequencias":["Afogamento ou soterramento","Morte"],"medidasVinculadas":[{"texto":"Bloqueio e etiquetagem de linhas e equipamentos que alimentam o espaço (LOTO)","consIdx":0},{"texto":"Esvaziamento e limpeza prévia do reservatório ou tanque","consIdx":1}]},{"perigo":"Dificuldade de resgate em emergência em espaço confinado","categoria":"Espaço confinado","consequencias":["Agravamento de lesões","Morte"],"medidasVinculadas":[{"texto":"Plano de resgate definido, com tripé, guincho e cinto apropriados","consIdx":0},{"texto":"Equipe de resgate treinada e acionável antes do início do trabalho","consIdx":1}]},{"perigo":"Soterramento por desmoronamento de escavação","categoria":"Escavação","consequencias":["Soterramento","Fraturas","Morte"],"medidasVinculadas":[{"texto":"Escoramento ou taludamento das paredes conforme profundidade e tipo de solo (NR-18)","consIdx":0},{"texto":"Escavações acima de 1,25 m com escoramento verificado","consIdx":0},{"texto":"Material escavado depositado a pelo menos 1 m da borda","consIdx":1},{"texto":"Inspeção diária da escavação e após chuvas","consIdx":1}]},{"perigo":"Rompimento de redes enterradas (elétrica, gás, água, fibra)","categoria":"Escavação","consequencias":["Choque elétrico","Vazamento de gás e incêndio","Inundação da escavação"],"medidasVinculadas":[{"texto":"Consulta prévia às plantas de interferências e sondagem manual inicial","consIdx":0},{"texto":"Escavação mecanizada proibida próxima a redes identificadas","consIdx":1},{"texto":"Sinalização das redes localizadas antes de avançar","consIdx":2}]},{"perigo":"Queda de pessoas ou veículos dentro da escavação","categoria":"Escavação","consequencias":["Fraturas","Atropelamento","Morte"],"medidasVinculadas":[{"texto":"Isolamento com tapumes ou barreiras e sinalização, inclusive noturna","consIdx":0},{"texto":"Passarelas com guarda-corpo para travessia de pedestres","consIdx":1},{"texto":"Sinaleiro para manobras de máquinas próximas à borda","consIdx":2}]},{"perigo":"Queda de carga içada","categoria":"Içamento e movimentação de cargas","consequencias":["Esmagamento","Fraturas","Morte"],"medidasVinculadas":[{"texto":"Plano de rigging para cargas críticas, elaborado por profissional habilitado","consIdx":0},{"texto":"Inspeção de cintas, cabos, manilhas e ganchos antes do içamento; retirar itens danificados","consIdx":0},{"texto":"Carga guiada por cabo-guia; proibido passar ou permanecer sob carga suspensa","consIdx":1},{"texto":"Capacidade do equipamento compatível com o peso e o raio de operação","consIdx":1}]},{"perigo":"Tombamento de guindaste ou equipamento de içamento","categoria":"Içamento e movimentação de cargas","consequencias":["Danos materiais","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Patolamento sobre pranchões em solo firme e nivelado","consIdx":0},{"texto":"Respeito à tabela de carga do equipamento","consIdx":1},{"texto":"Suspender a operação com vento acima do limite do fabricante","consIdx":2}]},{"perigo":"Esmagamento de membros durante amarração e movimentação de carga","categoria":"Içamento e movimentação de cargas","consequencias":["Esmagamento","Amputação"],"medidasVinculadas":[{"texto":"Equipe treinada e sinaleiro único identificado","consIdx":0},{"texto":"Comunicação por sinais padronizados ou rádio","consIdx":0},{"texto":"Luvas de proteção e posicionamento fora da zona de esmagamento","consIdx":1}]},{"perigo":"Aprisionamento ou contato com partes móveis de máquinas","categoria":"Máquinas e equipamentos","consequencias":["Amputação","Fraturas","Morte"],"medidasVinculadas":[{"texto":"Proteções fixas das partes móveis instaladas e íntegras (NR-12)","consIdx":0},{"texto":"Bloqueio e etiquetagem (LOTO) antes de manutenção ou desobstrução","consIdx":0},{"texto":"Proibido usar roupas soltas, adornos e luvas próximo a eixos rotativos","consIdx":1},{"texto":"Botão de parada de emergência testado e acessível","consIdx":1}]},{"perigo":"Partida inesperada ou energia residual (hidráulica, pneumática, mecânica)","categoria":"Máquinas e equipamentos","consequencias":["Esmagamento e amputação","Morte"],"medidasVinculadas":[{"texto":"Bloqueio e etiquetagem (LOTO) de todas as fontes de energia antes da intervenção","consIdx":0},{"texto":"Despressurização e alívio de energia acumulada antes do trabalho","consIdx":0},{"texto":"Teste de energia zero antes de iniciar a intervenção","consIdx":1}]},{"perigo":"Projeção de peças, discos e partículas","categoria":"Máquinas e equipamentos","consequencias":["Lesões oculares","Cortes e perfurações"],"medidasVinculadas":[{"texto":"Uso de óculos de proteção ou protetor facial","consIdx":0},{"texto":"Verificação do disco ou ferramenta antes da partida (trincas, fixação, rotação compatível)","consIdx":0},{"texto":"Proibido retirar a coifa de proteção da esmerilhadeira","consIdx":1}]},{"perigo":"Corte ou perfuração por ferramentas manuais e portáteis","categoria":"Máquinas e equipamentos","consequencias":["Cortes e perfurações","Infecção da ferida"],"medidasVinculadas":[{"texto":"Ferramentas adequadas à tarefa, inspecionadas e em bom estado","consIdx":0},{"texto":"Uso de luvas adequadas ao material manuseado","consIdx":0},{"texto":"Transporte de ferramentas cortantes em bainha ou caixa apropriada","consIdx":1}]},{"perigo":"Vibração de ferramentas e equipamentos","categoria":"Máquinas e equipamentos","consequencias":["Distúrbios circulatórios e neurológicos nas mãos","LER/DORT"],"medidasVinculadas":[{"texto":"Rodízio de trabalhadores e pausas programadas","consIdx":0},{"texto":"Ferramentas com manutenção em dia e cabos antivibração quando disponíveis","consIdx":0},{"texto":"Luvas antivibração em trabalhos prolongados","consIdx":1}]},{"perigo":"Ruptura de mangueiras ou linhas pressurizadas (chicoteamento)","categoria":"Máquinas e equipamentos","consequencias":["Lesões por impacto da mangueira","Lesões oculares"],"medidasVinculadas":[{"texto":"Inspeção de mangueiras, conexões e abraçadeiras antes do uso","consIdx":0},{"texto":"Uso de cabos ou correntes de segurança (anti-chicote) nas conexões","consIdx":0},{"texto":"Despressurização antes de desconectar qualquer linha","consIdx":1}]},{"perigo":"Contato de produtos químicos com pele e olhos e inalação de vapores","categoria":"Produtos químicos","consequencias":["Queimaduras químicas e dermatites","Intoxicação"],"medidasVinculadas":[{"texto":"FISPQ consultada antes do uso; EPIs definidos pela FISPQ (luvas, óculos, avental, respirador)","consIdx":0},{"texto":"Lava-olhos e chuveiro de emergência acessíveis e desobstruídos","consIdx":0},{"texto":"Produtos em recipientes rotulados; proibido reutilizar embalagens de alimentos","consIdx":1}]},{"perigo":"Vazamento, derramamento ou reação química","categoria":"Produtos químicos","consequencias":["Incêndio","Contaminação ambiental","Intoxicação"],"medidasVinculadas":[{"texto":"Produtos incompatíveis armazenados separados","consIdx":0},{"texto":"Kit de contenção de vazamentos disponível no local","consIdx":1},{"texto":"Somente pessoal treinado manipula os produtos","consIdx":2}]},{"perigo":"Inalação de poeiras e sílica (corte, demolição, varrição a seco)","categoria":"Produtos químicos","consequencias":["Silicose","Doenças respiratórias"],"medidasVinculadas":[{"texto":"Umidificação do material ou ventilação exaustora no ponto de geração","consIdx":0},{"texto":"Respirador PFF2/PFF3 e óculos vedados","consIdx":0},{"texto":"Proibida a varrição a seco de poeiras minerais","consIdx":1}]},{"perigo":"Inalação de névoas de pintura e vapores de solventes","categoria":"Produtos químicos","consequencias":["Intoxicação","Irritação de vias aéreas e olhos"],"medidasVinculadas":[{"texto":"Uso de respirador com filtro químico adequado ao solvente","consIdx":0},{"texto":"Ventilação do local; pintura em área aberta sempre que possível","consIdx":0},{"texto":"FISPQ dos produtos disponível e conhecida pela equipe","consIdx":1}]},{"perigo":"Incêndio por líquidos e gases inflamáveis","categoria":"Produtos químicos","consequencias":["Queimaduras graves","Danos materiais","Morte"],"medidasVinculadas":[{"texto":"Proibido fumar e gerar faíscas na área; equipamentos elétricos adequados à área classificada","consIdx":0},{"texto":"Armazenamento de inflamáveis longe de fontes de ignição, em recipientes fechados","consIdx":1},{"texto":"Extintor adequado próximo ao local de trabalho","consIdx":2}]},{"perigo":"Projeção de abrasivos em jateamento","categoria":"Produtos químicos","consequencias":["Lesões oculares e cutâneas"],"medidasVinculadas":[{"texto":"Capuz de jateamento com ar mandado e vestimenta completa","consIdx":0},{"texto":"Área isolada; terceiros fora do raio de projeção","consIdx":0}]},{"perigo":"Esforço ao levantar e carregar peso","categoria":"Ergonomia e esforço físico","consequencias":["Lombalgia e distensões","LER/DORT"],"medidasVinculadas":[{"texto":"Limite de peso por trabalhador respeitado; cargas pesadas com ajuda ou meio mecânico (NR-17)","consIdx":0},{"texto":"Treinamento de levantamento seguro (pernas, carga junto ao corpo)","consIdx":0},{"texto":"Pausas e rodízio em tarefas repetitivas","consIdx":1}]},{"perigo":"Posturas inadequadas e movimentos repetitivos","categoria":"Ergonomia e esforço físico","consequencias":["LER/DORT","Dores musculares crônicas"],"medidasVinculadas":[{"texto":"Adequação da altura e do alcance do posto de trabalho","consIdx":0},{"texto":"Pausas programadas e rodízio de tarefas","consIdx":0},{"texto":"Orientação postural à equipe antes do início (DDS)","consIdx":1}]},{"perigo":"Exposição a ruído excessivo","categoria":"Ambiente de trabalho","consequencias":["Perda auditiva induzida por ruído","Estresse e dificuldade de comunicação"],"medidasVinculadas":[{"texto":"Uso de protetor auricular adequado ao nível de ruído","consIdx":0},{"texto":"Sinalização das áreas ruidosas","consIdx":0},{"texto":"Enclausuramento ou distanciamento da fonte sempre que possível","consIdx":1}]},{"perigo":"Exposição ao calor e estresse térmico","categoria":"Ambiente de trabalho","consequencias":["Desidratação e exaustão pelo calor","Desmaio"],"medidasVinculadas":[{"texto":"Água potável fresca disponível e pausas em local sombreado","consIdx":0},{"texto":"Regime de trabalho/descanso conforme a exposição","consIdx":0},{"texto":"Roupas leves e orientação sobre sinais de exaustão pelo calor","consIdx":1}]},{"perigo":"Exposição à radiação solar, intempéries e descargas atmosféricas","categoria":"Ambiente de trabalho","consequencias":["Queimaduras solares e insolação","Acidentes durante temporais"],"medidasVinculadas":[{"texto":"Protetor solar, chapéu com aba e pausas à sombra","consIdx":0},{"texto":"Suspensão dos trabalhos externos durante descargas atmosféricas","consIdx":0},{"texto":"Roupa de chuva e calçado adequado em dias chuvosos","consIdx":1}]},{"perigo":"Picadas de animais peçonhentos e insetos","categoria":"Ambiente de trabalho","consequencias":["Intoxicação","Reações alérgicas graves"],"medidasVinculadas":[{"texto":"Inspeção prévia do local e remoção segura de entulho e vegetação","consIdx":0},{"texto":"Uso de perneira, bota e luvas em áreas de vegetação ou entulho","consIdx":0},{"texto":"Orientação à equipe: não manusear animais e comunicar qualquer ocorrência","consIdx":1}]},{"perigo":"Exposição a agentes biológicos (esgoto, resíduos, água contaminada)","categoria":"Ambiente de trabalho","consequencias":["Infecções e doenças de veiculação hídrica","Dermatites"],"medidasVinculadas":[{"texto":"Uso de luvas impermeáveis, botas e avental; higiene das mãos após o trabalho","consIdx":0},{"texto":"Vacinação da equipe conforme risco (ex.: hepatite, tétano)","consIdx":0},{"texto":"Proibido comer ou beber na área contaminada","consIdx":1}]},{"perigo":"Iluminação deficiente no local de trabalho","categoria":"Ambiente de trabalho","consequencias":["Quedas e erros operacionais","Fadiga visual"],"medidasVinculadas":[{"texto":"Iluminação suplementar portátil em áreas escuras","consIdx":0},{"texto":"Verificação da iluminação antes de trabalhos noturnos ou em ambientes fechados","consIdx":1}]},{"perigo":"Atropelamento por veículos e máquinas em movimento","categoria":"Trânsito e veículos","consequencias":["Fraturas e traumatismo craniano","Morte"],"medidasVinculadas":[{"texto":"Sinalização viária e plano de circulação interna definidos","consIdx":0},{"texto":"Colete de alta visibilidade para toda a equipe","consIdx":0},{"texto":"Sinaleiro com bastão ou rádio nas interferências com o tráfego","consIdx":1},{"texto":"Barreiras físicas entre a frente de trabalho e a via sempre que possível","consIdx":1}]},{"perigo":"Colisão ou tombamento de veículos e equipamentos móveis","categoria":"Trânsito e veículos","consequencias":["Lesões graves","Danos materiais","Morte"],"medidasVinculadas":[{"texto":"Operadores habilitados e autorizados; checklist do equipamento antes do uso","consIdx":0},{"texto":"Velocidade reduzida e rotas definidas dentro do canteiro","consIdx":1},{"texto":"Proibido transportar pessoas em partes não destinadas a isso","consIdx":2}]},{"perigo":"Queda de pessoas de veículos, caçambas e plataformas","categoria":"Trânsito e veículos","consequencias":["Fraturas","Traumatismo craniano"],"medidasVinculadas":[{"texto":"Acesso por escadas ou degraus do próprio equipamento; proibido saltar","consIdx":0},{"texto":"Guarda-corpo em plataformas de trabalho sobre veículos","consIdx":0},{"texto":"Cinto ancorado em trabalhos sobre caçambas e carrocerias","consIdx":1}]},{"perigo":"Escorregão, tropeço e queda no mesmo nível","categoria":"Ordem e limpeza","consequencias":["Entorses e fraturas","Contusões"],"medidasVinculadas":[{"texto":"Área limpa e organizada; materiais fora das rotas de circulação","consIdx":0},{"texto":"Cabos e mangueiras elevados ou protegidos nas passagens","consIdx":0},{"texto":"Limpeza imediata de derramamentos de óleo e água","consIdx":1}]},{"perigo":"Queda de objetos armazenados ou empilhamento instável","categoria":"Ordem e limpeza","consequencias":["Lesões por impacto","Esmagamento de pés"],"medidasVinculadas":[{"texto":"Empilhamento estável, com altura limitada e base firme","consIdx":0},{"texto":"Materiais pesados armazenados na parte inferior","consIdx":0},{"texto":"Uso de botina com biqueira e capacete na área de armazenagem","consIdx":1}]},{"perigo":"Trabalho solitário ou em local isolado","categoria":"Ordem e limpeza","consequencias":["Demora no socorro em caso de acidente","Agravamento de lesões"],"medidasVinculadas":[{"texto":"Comunicação programada com a supervisão em intervalos definidos","consIdx":0},{"texto":"Proibido trabalho solitário em atividades de risco elevado (altura, espaço confinado, eletricidade)","consIdx":0},{"texto":"Meio de comunicação testado antes do início","consIdx":1}]},{"perigo":"Interferência com terceiros e público externo","categoria":"Ordem e limpeza","consequencias":["Lesões em terceiros","Danos a bens de terceiros"],"medidasVinculadas":[{"texto":"Área isolada com tapumes e sinalização visível ao público","consIdx":0},{"texto":"Vigia nas interfaces com circulação de terceiros","consIdx":0},{"texto":"Trabalhos com projeção ou içamento somente com a área livre de terceiros","consIdx":1}]},{"perigo":"Desabamento descontrolado de estruturas em demolição","categoria":"Demolição","consequencias":["Soterramento","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Plano de demolição elaborado por profissional habilitado, com sequência definida","consIdx":0},{"texto":"Demolição de cima para baixo, sem remoção de elementos de sustentação fora da sequência","consIdx":0},{"texto":"Área isolada com raio de segurança e vigia permanente","consIdx":1},{"texto":"Levantamento prévio de materiais perigosos (ex.: amianto) antes do início","consIdx":1}]},{"perigo":"Queda de escada portátil durante acesso ou trabalho","categoria":"Trabalho em altura","consequencias":["Fraturas","Traumatismo craniano","Morte"],"medidasVinculadas":[{"texto":"Escada em bom estado, apoiada em piso firme e nivelado","consIdx":0},{"texto":"Subir e descer de frente para a escada, segurando com as mãos (três pontos de apoio)","consIdx":0},{"texto":"Escada amarrada ou segurada por outro trabalhador quando houver risco de escorregar","consIdx":1},{"texto":"Proibido trabalhar do topo da escada ou subir carregando material nas mãos","consIdx":2}]},{"perigo":"Queda ou tombamento de plataforma elevatória (PEMT)","categoria":"Trabalho em altura","consequencias":["Fraturas","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Operador treinado e autorizado, com cinto preso ao ponto de ancoragem da plataforma","consIdx":0},{"texto":"Plataforma somente em piso firme e nivelado, respeitando o limite de vento do fabricante","consIdx":0},{"texto":"Área embaixo isolada durante a movimentação da plataforma","consIdx":1},{"texto":"Proibido apoiar os pés no guarda-corpo ou sair da plataforma em altura","consIdx":2}]},{"perigo":"Contato de andaime, escada ou carga içada com rede elétrica aérea","categoria":"Eletricidade","consequencias":["Choque elétrico","Queimaduras graves","Morte"],"medidasVinculadas":[{"texto":"Manter distância segura da rede elétrica; se não for possível, pedir o desligamento à concessionária","consIdx":0},{"texto":"Planejar a movimentação antes, com um vigia olhando a distância da rede","consIdx":1},{"texto":"Proibido montar andaime ou passar carga perto da rede sem a distância segura garantida","consIdx":2}]},{"perigo":"Vazamento ou explosão de cilindro de gás (GLP, acetileno, oxigênio)","categoria":"Trabalho a quente","consequencias":["Queimaduras graves","Incêndio e explosão","Morte"],"medidasVinculadas":[{"texto":"Cilindros em pé, amarrados, com a proteção da válvula e longe do calor","consIdx":0},{"texto":"Mangueiras e conexões testadas com água e sabão antes do uso; proibido testar com chama","consIdx":0},{"texto":"Corta-chama instalado e cilindro fechado ao final do trabalho","consIdx":1},{"texto":"Cilindros vazios separados dos cheios e sinalizados","consIdx":2}]},{"perigo":"Clarão da solda atingindo os olhos de quem trabalha perto","categoria":"Trabalho a quente","consequencias":["Queimadura ocular pelo clarão da solda","Lesões oculares"],"medidasVinculadas":[{"texto":"Biombo ou cortina de solda ao redor do ponto de trabalho","consIdx":0},{"texto":"Quem ajuda o soldador também usa óculos ou máscara de proteção","consIdx":0},{"texto":"Avisar quem está perto antes de começar a soldar","consIdx":1}]},{"perigo":"Calor excessivo dentro de espaço confinado","categoria":"Espaço confinado","consequencias":["Desidratação e exaustão pelo calor","Desmaio"],"medidasVinculadas":[{"texto":"Ventilação ligada durante todo o trabalho e pausas fora do espaço","consIdx":0},{"texto":"Água potável disponível e vigia atento aos sinais de mal-estar","consIdx":0},{"texto":"Quem passar mal sai na hora, com ajuda do vigia","consIdx":1}]},{"perigo":"Alagamento da escavação por chuva ou rompimento de tubulação","categoria":"Escavação","consequencias":["Afogamento","Lesões durante a saída de emergência","Morte"],"medidasVinculadas":[{"texto":"Bombas para retirar a água disponíveis e saídas sempre livres","consIdx":0},{"texto":"Parar o trabalho com chuva forte e só voltar depois da inspeção","consIdx":1},{"texto":"Escadas ou rampas de saída em quantidade suficiente ao longo da escavação","consIdx":2}]},{"perigo":"Rompimento de cinta, cabo de aço ou manilha durante o içamento","categoria":"Içamento e movimentação de cargas","consequencias":["Queda da carga","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Conferir a capacidade marcada na cinta ou no cabo e comparar com o peso da carga","consIdx":0},{"texto":"Proteger a cinta de cantos vivos com protetores","consIdx":0},{"texto":"Retirar de uso cinta desfiada, cabo com fios rompidos ou manilha torta","consIdx":1},{"texto":"Ninguém sob a carga nem no caminho dela durante o içamento","consIdx":2}]},{"perigo":"Queda de carga transportada por empilhadeira","categoria":"Içamento e movimentação de cargas","consequencias":["Esmagamento de pés","Lesões graves","Morte"],"medidasVinculadas":[{"texto":"Carga bem apoiada nos garfos, sem passar da capacidade da empilhadeira","consIdx":0},{"texto":"Transporte com a carga baixa, perto do chão, e em velocidade reduzida","consIdx":1},{"texto":"Proibido carregar pessoas nos garfos ou sobre a carga","consIdx":2}]},{"perigo":"Corte com serra circular, policorte ou serra mármore","categoria":"Máquinas e equipamentos","consequencias":["Cortes profundos","Amputação","Lesões oculares"],"medidasVinculadas":[{"texto":"Proteção do disco instalada e disco certo para o material, sem trincas","consIdx":0},{"texto":"Peça bem presa e mãos longe da linha de corte","consIdx":1},{"texto":"Óculos de proteção ou protetor facial durante o corte","consIdx":2}]},{"perigo":"Gás do escapamento de gerador ou motor em local fechado","categoria":"Máquinas e equipamentos","consequencias":["Intoxicação por monóxido de carbono","Morte"],"medidasVinculadas":[{"texto":"Gerador sempre em local aberto ou com a saída do escapamento para fora","consIdx":0},{"texto":"Proibido usar motor a combustão dentro de tanque, galeria ou ambiente fechado sem ventilação","consIdx":1},{"texto":"Ao sentir dor de cabeça ou tontura, sair do local na hora e avisar o vigia","consIdx":1}]},{"perigo":"Contato da pele com cimento, concreto fresco ou argamassa","categoria":"Produtos químicos","consequencias":["Dermatites","Queimaduras químicas"],"medidasVinculadas":[{"texto":"Luvas impermeáveis e botas durante o manuseio e a concretagem","consIdx":0},{"texto":"Lavar a pele com água limpa logo após o contato e trocar a roupa molhada de concreto","consIdx":1},{"texto":"Não deixar concreto secar sobre a pele","consIdx":1}]},{"perigo":"Abastecimento de máquinas com combustível (gasolina ou diesel)","categoria":"Produtos químicos","consequencias":["Incêndio","Queimaduras","Irritação cutânea e ocular"],"medidasVinculadas":[{"texto":"Abastecer com o motor desligado e frio, longe de faíscas e de cigarro","consIdx":0},{"texto":"Funil ou bomba adequada; limpar qualquer derramamento na hora","consIdx":1},{"texto":"Combustível guardado em recipiente fechado e identificado, longe do calor","consIdx":2}]},{"perigo":"Trabalho por muito tempo em pé, agachado ou ajoelhado","categoria":"Ergonomia e esforço físico","consequencias":["Dores musculares e articulares","Edema nas pernas"],"medidasVinculadas":[{"texto":"Pausas programadas e troca de posição durante a tarefa","consIdx":0},{"texto":"Apoios e bancos quando a tarefa permitir","consIdx":0},{"texto":"Rodízio entre os trabalhadores nas tarefas mais pesadas","consIdx":1}]},{"perigo":"Empurrar ou puxar carrinhos e cargas pesadas","categoria":"Ergonomia e esforço físico","consequencias":["Lombalgia e distensões","Esmagamento de pés"],"medidasVinculadas":[{"texto":"Carrinho em bom estado, com as rodas girando livres e sem excesso de peso","consIdx":0},{"texto":"Caminho livre e sem buracos; pedir ajuda em rampas e subidas","consIdx":1}]},{"perigo":"Trabalho à noite ou com pouca luz","categoria":"Ambiente de trabalho","consequencias":["Quedas e erros operacionais","Fadiga e perda de atenção","Atropelamento"],"medidasVinculadas":[{"texto":"Iluminação forte no local e nas passagens antes de começar","consIdx":0},{"texto":"Colete com faixa refletiva para toda a equipe","consIdx":1},{"texto":"Sinalização luminosa nas áreas com passagem de veículos","consIdx":2}]},{"perigo":"Trabalho perto de água (rio, lago, tanque ou reservatório)","categoria":"Ambiente de trabalho","consequencias":["Afogamento","Morte"],"medidasVinculadas":[{"texto":"Colete salva-vidas para quem trabalha sobre a água ou perto dela","consIdx":0},{"texto":"Guarda-corpo ou barreira na beira, quando for possível","consIdx":0},{"texto":"Boia e corda de resgate disponíveis no local","consIdx":1}]},{"perigo":"Manobra de ré de caminhão ou máquina sem enxergar atrás (ponto cego)","categoria":"Trânsito e veículos","consequencias":["Atropelamento","Morte"],"medidasVinculadas":[{"texto":"Sinaleiro onde o motorista enxerga, durante toda a manobra de ré","consIdx":0},{"texto":"Alarme de ré funcionando e área atrás livre de pessoas","consIdx":0},{"texto":"Proibido ficar atrás de veículo ou máquina em manobra","consIdx":1}]},{"perigo":"Trabalho em rua ou estrada com passagem de veículos","categoria":"Trânsito e veículos","consequencias":["Atropelamento","Morte"],"medidasVinculadas":[{"texto":"Sinalização da via com cones e placas e, se preciso, desvio do trânsito","consIdx":0},{"texto":"Colete com faixa refletiva e sinaleiro com bandeira ou bastão luminoso","consIdx":0},{"texto":"Barreira física entre a equipe e a pista, sempre que possível","consIdx":1}]},{"perigo":"Pregos, vergalhões e pontas de ferro no chão ou sem proteção","categoria":"Ordem e limpeza","consequencias":["Perfuração no pé ou na perna","Infecção da ferida"],"medidasVinculadas":[{"texto":"Pontas de vergalhão com proteção e pregos retirados ou virados","consIdx":0},{"texto":"Botina adequada para quem anda pela obra","consIdx":0},{"texto":"Limpeza do local ao final de cada etapa","consIdx":1}]},{"perigo":"Buraco ou abertura no piso sem proteção","categoria":"Ordem e limpeza","consequencias":["Queda em abertura no piso","Fraturas","Morte"],"medidasVinculadas":[{"texto":"Abertura coberta com tampa resistente ou cercada com guarda-corpo","consIdx":0},{"texto":"Sinalização visível, inclusive à noite","consIdx":1},{"texto":"Proibido retirar a tampa ou a proteção sem colocar outra no lugar","consIdx":2}]},{"perigo":"Queda de pedaços de parede, telha ou escombro durante a demolição","categoria":"Demolição","consequencias":["Lesões por impacto","Fraturas","Morte"],"medidasVinculadas":[{"texto":"Área embaixo isolada, com vigia impedindo a passagem","consIdx":0},{"texto":"Demolição por partes, sem puxar pedaços grandes de uma vez","consIdx":1},{"texto":"Capacete com jugular para toda a equipe na área","consIdx":2}]},{"perigo":"Chicoteamento do mangote ao bombear concreto","categoria":"Concretagem","consequencias":["Lesões por impacto do mangote","Fraturas"],"medidasVinculadas":[{"texto":"Mangote com trava de segurança nas conexões, conferido antes do bombeamento","consIdx":0},{"texto":"Ninguém segurando a ponta do mangote no início do bombeamento","consIdx":0},{"texto":"Comunicação combinada entre o operador da bomba e a equipe","consIdx":1}]},{"perigo":"Queda de fôrmas ou escoras durante a concretagem","categoria":"Concretagem","consequencias":["Lesões graves","Soterramento","Morte"],"medidasVinculadas":[{"texto":"Escoramento conferido e travado antes da concretagem, conforme o projeto","consIdx":0},{"texto":"Concretagem por etapas, sem sobrecarregar um ponto só","consIdx":1},{"texto":"Ninguém embaixo da laje ou da fôrma durante a concretagem","consIdx":2}]},{"perigo":"Incêndio no local de trabalho","categoria":"Emergências","consequencias":["Queimaduras","Intoxicação por fumaça","Morte"],"medidasVinculadas":[{"texto":"Extintores certos para o tipo de fogo, dentro da validade e com acesso livre","consIdx":0},{"texto":"Rota de saída conhecida por toda a equipe e ponto de encontro definido","consIdx":1},{"texto":"Materiais que pegam fogo guardados longe de faíscas e do calor","consIdx":2}]},{"perigo":"Trabalhador passa mal de repente (desmaio, convulsão ou parada do coração)","categoria":"Emergências","consequencias":["Queda e lesões decorrentes de desmaio","Morte por demora no socorro"],"medidasVinculadas":[{"texto":"Equipe sabe quem chamar e onde fica o atendimento de emergência mais perto (PAE - Plano de Ação de Emergência)","consIdx":0},{"texto":"Ao menos uma pessoa treinada em primeiros socorros na frente de trabalho","consIdx":1},{"texto":"Caixa de primeiros socorros completa e acessível no local","consIdx":1}]}];
+var EPIS = ["Óculos de Segurança Proteção Frontal de Impacto","Óculos de Segurança Ampla Visão","Botina com Biqueira de Composite","Bota com Bico de PVC","Perneira em Polímero com Proteção de Impacto","Luva de Proteção Mecânica / Vibração","Protetor Auricular","Protetor Facial","Avental de Raspa","Capacete Classe B com jugular","Máscara de Solda","Cinto de Segurança Tipo Paraquedista","Talabarte Duplo","Luva Impermeável / PVC","Avental Impermeável Anti Estático (PVC/Nitrílica)","Macacão Impermeável Anti Estático","Outros:"];
 var EPCS = ["Cone","Placa de Sinalização","Tela de Proteção","Rede de Segurança","Guarda-Corpo","Corrente de Sinalização","Outros:"];
-var PROCS = ["Permissão de Trabalho (PT)","DDS — Diálogo Diário de Segurança","Checklist de equipamentos e ferramentas","Plano de içamento de cargas","PET — Permissão de Entrada em Espaço Confinado","Outros:"];
+var PROCS = ["Permissão de Trabalho (PT)","DDS - Diálogo Diário de Segurança","Checklist de equipamentos e ferramentas","Plano de içamento de cargas","Plano de Rigging","PET - Permissão de Entrada em Espaço Confinado","PAE - Plano de Ação de Emergência","Plano de Resgate","Ordem de Serviço (OS)","Bloqueio e Etiquetagem (LOTO)","Outros:"];
 
 /* ============ ESTADO ============ */
-var rows = []; // {etapa, perigos:[ensureRowPerigo(...)]} — medidas vinculadas por consequência + gerais
+var rows = []; // {etapa, perigos:[ensureRowPerigo(...)]} - medidas vinculadas por consequência + gerais
 var pendentes = []; // subbase: {perigo, categoria, consequencias[], medidasVinculadas[], origem, data}
 var pendEditIdx = -1; // item da subbase em edição
 var team = [{nome:"",funcao:""}];
+var executantes = [{nome:"",funcao:"",empresa:""}];
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -468,6 +361,7 @@ function fmtDate(v){ return v ? v.split("-").reverse().join("/") : ""; }
 /* ============ CONSTRUTOR: atividade livre + perigos vinculados ============
    Estado da seleção por índice do perigo na base, para a busca/filtro
    não perder o que já foi marcado. */
+var showAllRisks = false; // lista completa só aparece se a pessoa pedir
 var selState = []; // gi -> {on, cons:[bool], meds:[bool]}
 function hState(gi){
   if(!selState[gi]){
@@ -497,13 +391,22 @@ function hazardMatches(p, q, cat){
   var hay = (p.perigo + " " + p.categoria + " " + p.consequencias.join(" ") + " " + medidasTextos(p).join(" ")).toLowerCase();
   return hay.indexOf(q.toLowerCase()) > -1;
 }
+function showAllRisksList(){ showAllRisks = true; renderRisks(); }
 function renderRisks(){
   var area = $("riskArea");
   var q = $("busca").value.trim(); var cat = $("selCategoria").value;
+  var hasFilter = !!(q || cat);
+  var onlySelected = !hasFilter && !showAllRisks;
+  if(onlySelected && !selectedPerigos().length && !PERIGOS.some(function(_, gi){ return peekOn(gi); })){
+    area.innerHTML = '<div class="empty"><strong>Primeiro, filtre os perigos</strong>Digite uma palavra na busca acima (ex.: queda, choque, solda, poeira) ou escolha uma categoria. A lista só aparece depois de filtrar.<br><br><button class="btn" type="button" onclick="showAllRisksList()">Ver todos os perigos</button></div>';
+    updateSelCount();
+    return;
+  }
   var shown = 0;
-  var html = '<div class="risklist">';
+  var html = onlySelected ? '<p class="hint" style="margin-top:12px">Mostrando só o(s) perigo(s) já marcado(s). Use a busca ou a categoria acima para ver outros.</p><div class="risklist">' : '<div class="risklist">';
   PERIGOS.forEach(function(p, gi){
-    if(!hazardMatches(p, q, cat)) return;
+    if(onlySelected){ if(!peekOn(gi)) return; }
+    else if(!hazardMatches(p, q, cat)) return;
     shown++;
     var on = peekOn(gi);
     html += '<div class="risk'+(on ? ' sel' : '')+'" id="risk-'+gi+'">'
@@ -531,10 +434,8 @@ function renderRisks(){
     html += '</div></div>';
   });
   html += '</div>';
-  if(!shown) html = '<div class="empty"><strong>Nenhum perigo encontrado</strong>Limpe a busca ou a categoria — ou adicione um perigo personalizado no quadro abaixo (ele vai para a subbase de avaliação).</div>';
+  if(!shown) html = '<div class="empty"><strong>Nenhum perigo encontrado</strong>Limpe a busca ou adicione um personalizado abaixo.</div>';
   area.innerHTML = html;
-  var totalSel = selectedPerigos().length;
-  $("hazCount").textContent = "Base com "+PERIGOS.length+" perigos — mostrando "+shown+". Marque os perigos que se aplicam a esta atividade e a este local; cada medida está vinculada à sua consequência."+(totalSel ? " "+totalSel+" perigo(s) marcado(s) no total." : "");
   updateSelCount();
 }
 function toggleCons(gi, j, checked){ hState(gi).cons[j] = checked; renderRisks(); }
@@ -547,10 +448,6 @@ function toggleRisk(gi){
 }
 function toggleSub(gi, field, j, checked){ hState(gi)[field][j] = checked; updateSelCount(); }
 function renderRisksMeta(){
-  var totalSel = selectedPerigos().length;
-  var q = $("busca").value.trim(); var cat = $("selCategoria").value;
-  var shown = PERIGOS.filter(function(p){ return hazardMatches(p, q, cat); }).length;
-  $("hazCount").textContent = "Base com "+PERIGOS.length+" perigos — mostrando "+shown+". Marque os perigos que se aplicam a esta atividade e a este local; filtre por categoria ou busque por palavra-chave sem perder o que já marcou."+(totalSel ? " "+totalSel+" perigo(s) marcado(s) no total." : "");
   updateSelCount();
 }
 function selectedPerigos(){
@@ -591,8 +488,8 @@ function incompleteHazards(){
 function updateSelCount(){
   var n = selectedPerigos().length; var inc = incompleteHazards();
   $("selCount").textContent = n
-    ? n+" perigo(s) completo(s) selecionado(s) — entram no item desta atividade"+(inc ? " ("+inc+" marcado(s) sem consequência ou medida — não entram)" : "")
-    : "Escreva a atividade e marque perigos com ao menos 1 consequência e 1 medida";
+    ? n+" perigo(s) selecionado(s)"+(inc ? " - "+inc+" incompleto(s), não entram" : "")
+    : "Escreva a atividade e marque ao menos 1 perigo completo";
   var hasText = $("fAtividadeLivre").value.trim().length > 0;
   $("btnAddRows").disabled = !(n && hasText);
   $("btnNext").disabled = !(n && hasText);
@@ -601,11 +498,11 @@ function updateSelCount(){
 function updateCurrentItemInfo(){
   var el = $("currentItemInfo"); if(!el) return;
   var n = rows.length + 1;
-  var lista = rows.length ? rows.map(function(r, i){ return (i+1)+" — "+r.etapa; }).join(" · ") : "";
-  el.innerHTML = "Preenchendo agora: <b>Item "+n+"</b> — campo desta atividade"
+  var lista = rows.length ? rows.map(function(r, i){ return (i+1)+" - "+r.etapa; }).join(" · ") : "";
+  el.innerHTML = "Preenchendo agora: <b>Item "+n+"</b>"
     + (rows.length
-      ? '<div style="font-weight:400;font-size:13px;margin-top:4px">Itens já adicionados à APR: '+esc(lista)+'</div>'
-      : '<div style="font-weight:400;font-size:13px;margin-top:4px">Nenhum item adicionado ainda — esta será a atividade 1 da APR.</div>');
+      ? '<div style="font-weight:400;font-size:13px;margin-top:4px">Já na APR: '+esc(lista)+'</div>'
+      : '');
 }
 function addCurrentToApr(forceNew){
   var etapa = $("fAtividadeLivre").value.trim();
@@ -631,20 +528,21 @@ $("btnNext").addEventListener("click", function(){
   var prox = rows.length + 1;
   $("fAtividadeLivre").value = "";
   resetSelections();
+  showAllRisks = false;
   $("busca").value = ""; $("selCategoria").value = "";
   renderRisks();
   updateCurrentItemInfo();
-  toast("Item "+(prox-1)+" gravado. Campo novo aberto para o Item "+prox+": descreva a próxima atividade e marque os perigos dela.");
+  toast("Item "+(prox-1)+" gravado. Descreva a próxima atividade.");
   $("currentItemInfo").scrollIntoView({ block: "center" });
   $("fAtividadeLivre").focus();
 });
 $("fAtividadeLivre").addEventListener("input", updateSelCount);
-$("busca").addEventListener("input", renderRisks);
-$("selCategoria").addEventListener("change", renderRisks);
+$("busca").addEventListener("input", function(){ showAllRisks = false; renderRisks(); });
+$("selCategoria").addEventListener("change", function(){ showAllRisks = false; renderRisks(); });
 document.querySelectorAll("#ativChips .chipbtn").forEach(function(b){
   b.addEventListener("click", function(){
     var cur = $("fAtividadeLivre").value.trim();
-    $("fAtividadeLivre").value = cur ? cur+" — "+b.dataset.txt : b.dataset.txt;
+    $("fAtividadeLivre").value = cur ? cur+" - "+b.dataset.txt : b.dataset.txt;
     updateSelCount();
     $("fAtividadeLivre").focus();
   });
@@ -667,16 +565,17 @@ $("btnAddCustom").addEventListener("click", function(){
   if(pendentes.some(function(x){ return x.perigo.toLowerCase() === risco.toLowerCase(); })){ toast("Esse perigo já está na subbase aguardando avaliação."); return; }
   addPendente(risco, "Personalizado", cons, meds, "Inclusão manual na APR (perigo personalizado)");
   $("novoRisco").value = ""; $("novaCons").value = ""; $("novaMedida").value = "";
-  toast("Perigo enviado para a subbase de sugestões pendentes (seção 5) para avaliação da equipe — ele não entra direto na base principal.");
+  toast("Perigo incluído na subbase (seção 5). Avise a equipe por e-mail, na seção 5.");
 });
 
 /* ============ SUBBASE: render, promover, descartar, registrar, exportar ============ */
 function renderPendentes(){
   var el = $("pendList"); if(!el) return;
+  var btnAviso = $("btnAvisarEquipe"); if(btnAviso) btnAviso.disabled = !pendentes.length;
   $("pendCount").textContent = pendentes.length
-    ? pendentes.length+" item(ns) aguardando avaliação. Editar ou excluir um item pendente é livre, aqui mesmo. Exporte a subbase e envie para a equipe avaliar na versão mestre."
-    : "Nenhum item pendente no momento. Inclusões manuais aparecem aqui para avaliação antes de entrarem na base principal.";
-  if(!pendentes.length){ el.innerHTML = '<div class="empty"><strong>Subbase vazia</strong>Nenhuma inclusão manual aguardando avaliação nesta sessão. Quando houver itens, exporte a subbase abaixo (JSON ou Excel) e envie para a equipe avaliar.</div>'; return; }
+    ? pendentes.length+" item(ns) aguardando avaliação."
+    : "Nenhum item pendente.";
+  if(!pendentes.length){ el.innerHTML = '<div class="empty"><strong>Subbase vazia</strong>Nenhuma inclusão manual nesta sessão.</div>'; return; }
   el.innerHTML = pendentes.map(function(it, i){
     if(i === pendEditIdx) return pendEditHtml(it, i);
     var cons = it.consequencias.length
@@ -706,10 +605,10 @@ function pendEditHtml(it, i){
   return '<div class="penditem pendedit"><h4>Editando item '+(i+1)+' da subbase</h4>'
     + '<label class="f"><span>Perigo / Risco</span><input type="text" id="pendNome" value="'+esc(it.perigo)+'"></label>'
     + '<label class="f"><span>Categoria</span><input type="text" id="pendCat" value="'+esc(it.categoria)+'"></label>'
-    + '<label class="f"><span>Consequências (uma por linha — cada linha vira um item da lista)</span><textarea id="pendCons" rows="4">'+esc(it.consequencias.join("\n"))+'</textarea></label>'
-    + '<div style="margin-top:8px"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:5px">Medidas preventivas — uma por linha de edição, cada uma vinculada a uma consequência</span><div id="pendMedEditor">'+medRows+'</div>'
+    + '<label class="f"><span>Consequências (uma por linha - cada linha vira um item da lista)</span><textarea id="pendCons" rows="4">'+esc(it.consequencias.join("\n"))+'</textarea></label>'
+    + '<div style="margin-top:8px"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:5px">Medidas preventivas - uma por linha de edição, cada uma vinculada a uma consequência</span><div id="pendMedEditor">'+medRows+'</div>'
     + '<div class="btnrow" style="margin-top:8px"><button class="btn" type="button" onclick="pendAddMed('+i+')">+ Adicionar medida</button></div></div>'
-    + '<p class="hint">Se as consequências ou medidas entraram “grudadas” num texto só, separe aqui: apague e reescreva <b>uma por linha</b> nas consequências, e <b>uma em cada campo</b> nas medidas — ao salvar, cada uma volta a ser um item próprio da lista.</p>'
+    + '<p class="hint">Uma consequência por linha; uma medida por campo.</p>'
     + '<div class="btnrow"><button class="btn primary" type="button" onclick="salvarPendente('+i+')">Salvar correção</button><button class="btn" type="button" onclick="cancelarEdicaoPendente()">Cancelar</button><button class="btn warn" type="button" onclick="descartarPendente('+i+')">Excluir item</button></div></div>';
 }
 function pendSyncEdit(i){
@@ -737,7 +636,7 @@ function salvarPendente(i){
   if(!v.meds.length){ toast("Informe ao menos uma medida preventiva."); return; }
   it.perigo = v.nome; it.categoria = v.cat || "Geral"; it.consequencias = v.cons; it.medidasVinculadas = v.meds;
   pendEditIdx = -1; renderPendentes();
-  toast("Item corrigido na subbase. Exporte a subbase e envie para a equipe avaliar na versão mestre.");
+  toast("Item corrigido na subbase.");
 }
 function pendAddMed(i){
   var it = pendentes[i]; if(!it) return;
@@ -766,12 +665,12 @@ $("btnSbAdd").addEventListener("click", function(){
   if(pendentes.some(function(x){ return x.perigo.toLowerCase() === perigo.toLowerCase(); })){ toast("Esse perigo já está na subbase aguardando avaliação."); return; }
   addPendente(perigo, $("sbCat").value.trim()||"Geral", cons, meds, $("sbOrigem").value.trim()||"Inclusão manual");
   $("sbPerigo").value=""; $("sbCat").value=""; $("sbCons").value=""; $("sbMed").value=""; $("sbOrigem").value="";
-  toast("Inclusão registrada na subbase para avaliação da equipe.");
+  toast("Registrado na subbase. Clique em “Avisar a equipe por e-mail”.");
 });
 $("btnExpSub").addEventListener("click", function(){
   var payload = { tipo:"subbase-apr", versao:1, exportadoEm:new Date().toISOString(), pendentes: pendentes };
   download("subbase-apr-pendentes.json", JSON.stringify(payload, null, 2), "application/json");
-  toast("Subbase pronta — use o quadro “Arquivo pronto” no pé da tela para salvar ou compartilhar o arquivo.");
+  toast("Subbase exportada - veja o quadro “Arquivo pronto”.");
 });
 $("btnExpSubXlsx").addEventListener("click", function(){
   var aoa = [["Perigo / Risco","Categoria","Origem","Data","Consequências","Medidas Preventivas (com vínculo)"]];
@@ -781,6 +680,39 @@ $("btnExpSubXlsx").addEventListener("click", function(){
       (it.medidasVinculadas||[]).map(function(m){ return m.texto+" ["+(m.consIdx===-1 ? "geral do perigo" : "consequência "+(m.consIdx+1))+"]"; }).join("\n")]);
   });
   xlsxDownload("subbase-apr-pendentes.xlsx", [ { name: "Subbase pendente", aoa: aoa, cols: [48, 20, 30, 12, 52, 64] } ]);
+});
+/* ============ AVISO EMPRESA -> EQUIPE (e-mail da subbase) ============
+   Este é o único aviso por e-mail desta versão: quem preenche avisa a equipe
+   de que incluiu item novo na subbase. A página não envia sozinha - abre o
+   programa de e-mail com destinatário, assunto e texto prontos (mailto:). */
+$("btnAvisarEquipe").addEventListener("click", function(){
+  if(!pendentes.length){ toast("Nenhum item na subbase para avisar. Inclua um item manual primeiro."); return; }
+  var linhas = [];
+  linhas.push("Olá, equipe.");
+  linhas.push("");
+  linhas.push("Incluímos "+pendentes.length+" item(ns) novo(s) na subbase da APR para avaliação:");
+  linhas.push("");
+  pendentes.forEach(function(it, i){
+    linhas.push((i+1)+". Perigo / Risco: "+it.perigo);
+    linhas.push("   Categoria: "+(it.categoria||"Geral"));
+    linhas.push("   Origem: "+(it.origem||"Inclusão manual")+(it.data ? " • "+it.data : ""));
+    linhas.push("   Consequências:");
+    (it.consequencias||[]).forEach(function(c, k){ linhas.push("     "+(k+1)+"- "+c); });
+    linhas.push("   Medidas preventivas:");
+    (it.medidasVinculadas||[]).forEach(function(m){ linhas.push("     - "+m.texto+" ["+(m.consIdx===-1 ? "geral do perigo" : "consequência "+(m.consIdx+1))+"]"); });
+    linhas.push("");
+  });
+  var h = (typeof headData==="function") ? headData() : null;
+  if(h && (h.num || h.empresa || h.local)){
+    linhas.push("APR relacionada: nº "+(h.num||"-")+(h.empresa ? " - "+h.empresa : "")+(h.local ? " - Local: "+h.local : ""));
+    linhas.push("");
+  }
+  linhas.push("Arquivo da subbase exportado em anexo.");
+  var assunto = "APR - nova inclusão na subbase para avaliação ("+pendentes.length+" item(ns))";
+  var mailLink = document.createElement("a");
+  mailLink.href = "mailto:smaoperacoes@outlook.com?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(linhas.join("\n"));
+  document.body.appendChild(mailLink); mailLink.click(); mailLink.remove();
+  toast("E-mail aberto para smaoperacoes@outlook.com - anexe a subbase exportada e envie.");
 });
 
 /* ============ EPIs / EPCs / Procedimentos ============ */
@@ -814,6 +746,31 @@ function renderTeam(){
 function removeMember(i){ team.splice(i,1); if(!team.length) team.push({nome:"",funcao:""}); renderTeam(); renderDoc(); }
 $("btnAddMember").addEventListener("click", function(){ team.push({nome:"",funcao:""}); renderTeam(); renderChecklist(); });
 
+/* ============ EXECUTANTES ============ */
+function execBlankCount(){
+  var el = $("execBlankLines");
+  var n = el ? parseInt(String(el.value).replace(/\D/g,""), 10) : 8;
+  if(isNaN(n)) n = 8;
+  if(n < 0) n = 0;
+  if(n > 30) n = 30;
+  return n;
+}
+function renderExecutantes(){
+  var box = $("execRows"); if(!box) return;
+  box.innerHTML = executantes.map(function(m,i){
+    return '<div class="execrow"><label class="f"><span>Nome</span><input type="text" data-e="nome" data-i="'+i+'" value="'+esc(m.nome)+'" placeholder="Nome completo"></label>'
+      +'<label class="f"><span>Função</span><input type="text" data-e="funcao" data-i="'+i+'" value="'+esc(m.funcao)+'" placeholder="Ex.: Soldador"></label>'
+      +'<label class="f"><span>Contratada</span><input type="text" data-e="empresa" data-i="'+i+'" value="'+esc(m.empresa)+'" placeholder="Nome da contratada"></label>'
+      +'<button class="iconbtn" type="button" title="Remover executante" onclick="removeExecutante('+i+')">✕</button></div>';
+  }).join("");
+  box.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input", function(){ executantes[+inp.dataset.i][inp.dataset.e]=inp.value; });
+  });
+}
+function removeExecutante(i){ executantes.splice(i,1); if(!executantes.length) executantes.push({nome:"",funcao:"",empresa:""}); renderExecutantes(); }
+$("btnAddExecutante").addEventListener("click", function(){ executantes.push({nome:"",funcao:"",empresa:""}); renderExecutantes(); });
+if($("execBlankLines")) $("execBlankLines").addEventListener("input", function(){ /* valor lido na geração */ });
+
 /* ============ DOCUMENTO (prévia) ============ */
 function headData(){
   return { num:$("fNum").value.trim(), empresa:$("fEmpresa").value.trim(), dep:$("fDep").value.trim(),
@@ -823,21 +780,21 @@ function headData(){
 function numCell(list, prefix){ return '<ul>'+list.map(function(t,k){ return '<li>'+prefix+'.'+(k+1)+'- '+esc(t)+'</li>'; }).join("")+'</ul>'; }
 function docHeadHtml(logoSrc){
   var h=headData();
-  var logo = '<span style="font-size:11px;color:#555">Logo da empresa<br>(espaço reservado)</span>';
+  var logo = '<span style="font-size:11px;color:#555">Logo da contratada<br>(espaço reservado)</span>';
   return '<table>'
     +'<tr><td rowspan="2" style="width:130px;vertical-align:middle">'+logo+'</td><td class="titlecell" colspan="3" rowspan="2">APR - Análise Preliminar de Riscos</td>'
-    +'<td class="lbl" colspan="2">Nº da APR: '+esc(h.num||"—")+(h.empresa?" - "+esc(h.empresa.toUpperCase()):"")+'</td></tr>'
-    +'<tr><td class="lbl" colspan="2">Dependência: '+esc(h.dep||"—")+'</td></tr>'
-    +'<tr><td class="lbl">Local da Realização dos Trabalhos:</td><td class="big" colspan="3">'+esc(h.local||"—")+'</td>'
-    +'<td>Data de elaboração:<br><b>'+esc(h.data||"—")+'</b></td><td>Revisão: <b>'+esc(h.rev||"00")+'</b></td></tr>'
-    +'<tr><td class="lbl">Descrição das Atividades:</td><td class="big" colspan="3">'+esc(h.descAtiv||"—")+'</td>'
-    +'<td>Revisão:<br><b>'+esc(h.dataRev||"—")+'</b></td><td>Folhas:</td></tr>'
+    +'<td class="lbl" colspan="2">Nº da APR: '+esc(h.num||"-")+(h.empresa?" - "+esc(h.empresa.toUpperCase()):"")+'</td></tr>'
+    +'<tr><td class="lbl" colspan="2">Unidade Operacional: '+esc(h.dep||"-")+'</td></tr>'
+    +'<tr><td class="lbl">Local da Realização dos Trabalhos:</td><td class="big" colspan="3">'+esc(h.local||"-")+'</td>'
+    +'<td>Data de elaboração:<br><b>'+esc(h.data||"-")+'</b></td><td>Revisão: <b>'+esc(h.rev||"00")+'</b></td></tr>'
+    +'<tr><td class="lbl">Descrição das Atividades:</td><td class="big" colspan="3">'+esc(h.descAtiv||"-")+'</td>'
+    +'<td>Revisão:<br><b>'+esc(h.dataRev||"-")+'</b></td><td>Folhas:</td></tr>'
     +'<tr><td class="lbl">Aprovadores:</td><td colspan="2">Nome: '+esc(h.aprov||"")+'</td><td colspan="3">Assinatura:</td></tr>'
-    +'<tr><td class="banner" colspan="6">EQUIPE MULTIDISCIPLINAR NA SEGUNDA FOLHA DO DOCUMENTO</td></tr>'
+    +'<tr><td class="banner" colspan="6">EQUIPE MULTIDISCIPLINAR E EXECUTANTES NA SEGUNDA FOLHA DO DOCUMENTO</td></tr>'
     +'</table>';
 }
 function docTableHtml(editable){
-  if(!rows.length) return '<div style="border:1px dashed #999;padding:22px;text-align:center;color:#555;margin-top:10px">A APR ainda está vazia — na seção 2, descreva a atividade em texto livre, marque os perigos dela e clique em “Adicionar à APR”.</div>';
+  if(!rows.length) return '<div style="border:1px dashed #999;padding:22px;text-align:center;color:#555;margin-top:10px">Nenhuma atividade ainda - monte na seção 2 e clique em “Adicionar à APR”.</div>';
   var html='<table style="margin-top:10px"><thead><tr><th style="width:44px">ITEM</th><th>ETAPAS DA ATIVIDADE</th><th>PERIGOS / RISCOS ASSOCIADO A ATIVIDADE</th><th>CONSEQUÊNCIAS DOS PERIGOS / RISCOS</th><th>MEDIDAS PREVENTIVAS PARA AS CONSEQUÊNCIAS</th>'+(editable?'<th style="width:40px"></th>':'')+'</tr></thead><tbody>';
   rows.forEach(function(r,i){
     var n=i+1;
@@ -865,7 +822,7 @@ function stripNum(s){ return s.replace(/^\d+(\.\d+)*\s*-\s*/,"").trim(); }
 function renderDoc(){
   rows = rows.map(function(r){ return { etapa:r.etapa, perigos:(r.perigos||[]).map(ensureRowPerigo) }; });
   $("docsheet").innerHTML = docHeadHtml("") + docTableHtml(true) + (rows.length?docEpiHtml():"")
-    + '<div class="docfoot"><span>APR</span><span>Página 1 de 2 — Equipe Multidisciplinar no documento gerado</span></div>';
+    + '<div class="docfoot"><span>APR</span><span>Página 1 de 2 - Equipe e executantes no documento gerado</span></div>';
   $("docsheet").querySelectorAll("[contenteditable]").forEach(function(el){
     el.addEventListener("blur", function(){
       var i=+el.dataset.i, f=el.dataset.f;
@@ -915,8 +872,8 @@ function removeRow(i){ rows.splice(i,1); renderDoc(); toast("Item "+(i+1)+" excl
 function renderItemsManager(){
   var box = $("itemsManager"); if(!box) return;
   if(!rows.length){ box.innerHTML = ""; return; }
-  var html = '<div class="itemmgr"><h3>Itens já adicionados à APR — editar ou excluir</h3>'
-    + '<p class="hint" style="margin:0">Inseriu algo errado? Corrija aqui mesmo: edite o texto da atividade, o nome do perigo, as consequências e as medidas (uma por linha em cada campo), remova um perigo de um item ou exclua o item inteiro. As alterações entram na prévia e no documento na hora.</p>';
+  var html = '<div class="itemmgr"><h3>Itens já adicionados à APR - editar ou excluir</h3>'
+    + '<p class="hint" style="margin:0">Corrija o texto (uma consequência/medida por linha) ou exclua. Vale na hora para o documento.</p>';
   rows.forEach(function(r, i){
     html += '<div class="mgrperigo"><div class="mp-head"><strong>Item '+(i+1)+'</strong><button class="btn warn" type="button" onclick="removeRow('+i+')">Excluir item '+(i+1)+'</button></div>'
       + '<label class="f" style="margin-top:8px"><span>Etapas da Atividade (Item '+(i+1)+')</span><input type="text" value="'+esc(r.etapa)+'" onchange="mgrEtapa('+i+',this.value)"></label>';
@@ -925,9 +882,9 @@ function renderItemsManager(){
       html += '<div class="mgrperigo"><div class="mp-head"><strong>Perigo '+(i+1)+'.'+(j+1)+'</strong><button class="btn warn" type="button" onclick="mgrDelPerigo('+i+','+j+')">Remover este perigo</button></div>'
         + '<label class="f" style="margin-top:8px"><span>Perigo / Risco</span><input type="text" value="'+esc(p.perigo)+'" onchange="mgrPerigoNome('+i+','+j+',this.value)"></label>'
         + '<label class="f" style="margin-top:8px"><span>Consequências (uma por linha)</span><textarea rows="3" onchange="mgrCons('+i+','+j+',this.value)">'+esc(p.consequencias.join("\n"))+'</textarea></label>'
-        + '<label class="f" style="margin-top:8px"><span>Medidas gerais do perigo (uma por linha — código .0.)</span><textarea rows="2" onchange="mgrMedGerais('+i+','+j+',this.value)">'+esc(p.medidasGerais.join("\n"))+'</textarea></label>';
+        + '<label class="f" style="margin-top:8px"><span>Medidas gerais do perigo (uma por linha - código .0.)</span><textarea rows="2" onchange="mgrMedGerais('+i+','+j+',this.value)">'+esc(p.medidasGerais.join("\n"))+'</textarea></label>';
       p.consequencias.forEach(function(c, k){
-        html += '<label class="f" style="margin-top:8px"><span>Medidas da consequência '+(k+1)+' — '+esc(c)+' (uma por linha)</span><textarea rows="2" onchange="mgrMedCons('+i+','+j+','+k+',this.value)">'+esc((p.medidasPorCons[k]||[]).join("\n"))+'</textarea></label>';
+        html += '<label class="f" style="margin-top:8px"><span>Medidas da consequência '+(k+1)+' - '+esc(c)+' (uma por linha)</span><textarea rows="2" onchange="mgrMedCons('+i+','+j+','+k+',this.value)">'+esc((p.medidasPorCons[k]||[]).join("\n"))+'</textarea></label>';
       });
       html += '</div>';
     });
@@ -954,7 +911,7 @@ function mgrCons(i, j, val){
   for(var k = novas.length; k < p.medidasPorCons.length; k++){ (p.medidasPorCons[k]||[]).forEach(function(t){ p.medidasGerais.push(t); }); }
   p.consequencias = novas; p.medidasPorCons = novasPorCons;
   rows[i].perigos[j] = mgrRebuildFlat(p);
-  renderDoc(); toast("Consequências do Item "+(i+1)+" atualizadas — confira as medidas de cada uma.");
+  renderDoc(); toast("Consequências do Item "+(i+1)+" atualizadas.");
 }
 function mgrMedGerais(i, j, val){
   var raw = rows[i] && rows[i].perigos[j]; if(!raw) return;
@@ -975,7 +932,7 @@ function mgrDelPerigo(i, j){
   if(!rows[i]) return;
   var nome = rows[i].perigos[j] ? rows[i].perigos[j].perigo : "";
   rows[i].perigos.splice(j,1);
-  if(!rows[i].perigos.length){ rows.splice(i,1); toast("Perigo removido — o Item "+(i+1)+" ficou sem perigos e foi excluído da APR."); }
+  if(!rows[i].perigos.length){ rows.splice(i,1); toast("Perigo removido - o Item "+(i+1)+" ficou sem perigos e foi excluído da APR."); }
   else toast("Perigo “"+nome+"” removido do Item "+(i+1)+".");
   renderDoc();
 }
@@ -985,8 +942,8 @@ function renderChecklist(){
   var h=headData();
   var items=[
     { ok: !!h.num, txt:"Nº da APR preenchido" },
-    { ok: !!h.empresa, txt:"Empresa executante preenchida" },
-    { ok: !!h.dep, txt:"Dependência preenchida" },
+    { ok: !!h.empresa, txt:"Contratada executante preenchida" },
+    { ok: !!h.dep, txt:"Unidade Operacional preenchida" },
     { ok: !!h.local, txt:"Local da Realização dos Trabalhos preenchido" },
     { ok: !!h.data, txt:"Data de elaboração preenchida" },
     { ok: !!h.descAtiv, txt:"Descrição das Atividades preenchida" },
@@ -1024,7 +981,7 @@ function download(name, content, type){
   }catch(e){}
   // NÃO revoga a URL aqui: ela precisa continuar válida para os botões do quadro.
   setTimeout(function(){ if(lastDownload && lastDownload.url===url){ try{ URL.revokeObjectURL(url); }catch(e){} } }, 10*60*1000);
-  // 2) Quadro visível com botões de toque direto — é o que funciona no telefone,
+  // 2) Quadro visível com botões de toque direto - é o que funciona no telefone,
   //    onde o clique automático acima é bloqueado e o arquivo “some”.
   showDownloadPanel(name, url);
 }
@@ -1042,7 +999,7 @@ function showDownloadPanel(name, url){
     }
   }catch(e){ canShareFile = false; }
   shareBtn.style.display = (navigator.share || canShareFile) ? "" : "none";
-  $("dlStatus").textContent = "Toque em “Abrir arquivo” para conferir agora, ou em “Compartilhar / Salvar em Arquivos” para guardar no telefone.";
+  $("dlStatus").textContent = "Use “Abrir arquivo” ou “Compartilhar / Salvar em Arquivos”.";
   panel.classList.add("show");
   try{ panel.scrollIntoView({block:"nearest"}); }catch(e){}
 }
@@ -1054,7 +1011,7 @@ $("dlShare").addEventListener("click", function(){
   try{ file = new File([lastDownload.blob], lastDownload.name, {type:lastDownload.type||"application/octet-stream"}); }catch(e){ file = null; }
   if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
     navigator.share({ files:[file], title:lastDownload.name }).then(function(){
-      status.textContent = "Compartilhamento concluído — se escolheu “Salvar em Arquivos”, o arquivo está na pasta Arquivos/Downloads do telefone.";
+      status.textContent = "Compartilhamento concluído - se escolheu “Salvar em Arquivos”, o arquivo está na pasta Arquivos/Downloads do telefone.";
     }, function(err){
       if(err && err.name==="AbortError"){ status.textContent = "Compartilhamento cancelado. Toque em “Abrir arquivo” ou “Baixar de novo” para tentar de outro jeito."; }
       else { status.textContent = "Não consegui compartilhar por aqui. Toque em “Abrir arquivo” e use o botão de compartilhar do navegador."; }
@@ -1068,23 +1025,35 @@ $("dlShare").addEventListener("click", function(){
     return;
   }
   // Sem Web Share: abre o arquivo numa nova aba, onde dá para salvar/imprimir.
-  try{ window.open(lastDownload.url, "_blank"); status.textContent = "Arquivo aberto em outra aba — lá você pode salvar ou imprimir em PDF."; }
+  try{ window.open(lastDownload.url, "_blank"); status.textContent = "Arquivo aberto em outra aba - lá você pode salvar ou imprimir em PDF."; }
   catch(e){ status.textContent = "Toque em “Abrir arquivo” logo acima."; }
 });
 function fileBase(){ var h=headData(); return "APR-"+(h.num||"documento")+"-"+(h.empresa||"").replace(/[^\wÀ-ÿ -]/g,"").trim().replace(/\s+/g,"-"); }
 function teamHtml(logoSrc){
   var h=headData();
-  var logo = '<span style="font-size:11px;color:#555">Logo da empresa<br>(espaço reservado)</span>';
+  var logo = '<span style="font-size:11px;color:#555">Logo da contratada<br>(espaço reservado)</span>';
   var body = team.filter(function(m){return m.nome.trim()||m.funcao.trim();}).map(function(m){
     return '<tr><td>'+esc(m.nome)+'</td><td>'+esc(m.funcao)+'</td><td colspan="4"></td></tr>';
   }).join("");
   for(var k=team.filter(function(m){return m.nome.trim()||m.funcao.trim();}).length;k<6;k++) body+='<tr><td>&nbsp;</td><td></td><td colspan="4"></td></tr>';
+  var execFilled = (typeof executantes!=="undefined" ? executantes : []).filter(function(m){return m.nome.trim()||m.funcao.trim()||m.empresa.trim();});
+  var blankN = (typeof execBlankCount==="function") ? execBlankCount() : 8;
+  var execBody = execFilled.map(function(m){
+    return '<tr><td>'+esc(m.nome)+'</td><td>'+esc(m.funcao)+'</td><td>'+esc(m.empresa)+'</td><td></td></tr>';
+  }).join("");
+  for(var e=0;e<blankN;e++) execBody+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
+  if(!execFilled.length && !blankN) execBody='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
+  var execTable = '<table style="margin-top:14px">'
+    +'<tr><td class="banner" colspan="4">EXECUTANTES DO TRABALHO</td></tr>'
+    +'<tr class="epihead"><td style="width:32%">NOME</td><td style="width:22%">FUNÇÃO</td><td style="width:22%">CONTRATADA</td><td style="width:24%">ASSINATURA</td></tr>'
+    + execBody + '</table>'
+    + '<div style="font-size:11px;margin-top:6px">Preencher em campo os executantes que não foram informados no preenchimento.</div>';
   return '<div style="page-break-before:always;margin-top:28px"><table>'
-    +'<tr><td rowspan="2" style="width:130px;vertical-align:middle">'+logo+'</td><td class="titlecell" colspan="3" rowspan="2">Análise Preliminar de Riscos</td><td class="lbl" colspan="2">Nº APR: '+esc(h.num||"—")+(h.empresa?" - "+esc(h.empresa.toUpperCase()):"")+'</td></tr>'
-    +'<tr><td class="lbl">Dependência:</td><td class="lbl">'+esc(h.dep||"—")+'</td></tr>'
+    +'<tr><td rowspan="2" style="width:130px;vertical-align:middle">'+logo+'</td><td class="titlecell" colspan="3" rowspan="2">Análise Preliminar de Riscos</td><td class="lbl" colspan="2">Nº APR: '+esc(h.num||"-")+(h.empresa?" - "+esc(h.empresa.toUpperCase()):"")+'</td></tr>'
+    +'<tr><td class="lbl">Unidade Operacional:</td><td class="lbl">'+esc(h.dep||"-")+'</td></tr>'
     +'<tr><td class="banner" colspan="6">EQUIPE MULTIDISCIPLINAR DE AVALIAÇÃO</td></tr>'
     +'<tr class="epihead"><td style="width:28%">NOME</td><td style="width:24%">FUNÇÃO</td><td colspan="4">ASSINATURA</td></tr>'
-    + body + '</table></div>';
+    + body + '</table>' + execTable + '</div>';
 }
 function buildDocHtml(logoSrc){
   var css='body{font-family:Arial,Helvetica,sans-serif;margin:22px;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #000;padding:6px 8px;vertical-align:top}.lbl{background:#d9d9d9;font-weight:bold;font-size:11px}.big{font-size:15px;font-weight:bold;vertical-align:middle}.titlecell{font-size:17px;font-weight:bold;text-align:center;vertical-align:middle}.banner{background:#d9d9d9;font-weight:bold;text-align:center;font-size:11.5px}thead th{background:#d9d9d9;text-align:center;font-size:11.5px}td.num{text-align:center;font-weight:bold;width:44px;vertical-align:middle}td.etapa{font-weight:bold;width:19%}td ul{margin:0;padding:0;list-style:none}td li{margin-bottom:5px}.epihead td{background:#d9d9d9;font-weight:bold;text-align:center;font-size:12px}.epicell{font-size:11.5px;width:33.3%}.epicell div{padding:2px 0}.docfoot{display:flex;justify-content:space-between;font-size:11px;margin-top:8px}img.logo{height:44px}@media print{@page{size:A4 landscape;margin:10mm}}';
@@ -1093,37 +1062,32 @@ function buildDocHtml(logoSrc){
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(fileBase())+'</title><style>'+css+'</style></head><body>'
     + head + docTableHtml(false) + docEpiHtml()
     + '<div class="docfoot"><span>APR</span><span>Página 1 de 2</span></div>'
-    + '<div style="font-size:10px;color:#555;margin-top:4px">Gerado em '+new Date().toLocaleDateString("pt-BR")+' pela ferramenta APR acessada pelo link oficial — base de perigos com '+PERIGOS.length+' perigos (versão '+BASE_VERSAO+'). Se esta data ou esta base estiver antiga, preencha de novo pelo link.</div>'
+    + '<div style="font-size:10px;color:#555;margin-top:4px">Gerado em '+new Date().toLocaleDateString("pt-BR")+' - versão da base '+BASE_VERSAO+'.</div>'
     + teamHtml(logoSrc)
     + '<div class="docfoot"><span>APR</span><span>Página 2 de 2</span></div>'
     + '</body></html>';
 }
+/* Antes de gerar: confere os campos básicos para não sair documento incompleto. */
+function faltantesGeracao(){
+  var h = headData(); var f = [];
+  if(!h.num) f.push("Nº da APR");
+  if(!h.empresa) f.push("Contratada executante");
+  if(!h.dep) f.push("Unidade Operacional");
+  if(!h.local) f.push("Local da Realização dos Trabalhos");
+  if(!h.data) f.push("Data de elaboração");
+  if(!h.descAtiv) f.push("Descrição das Atividades");
+  if(!rows.length) f.push("ao menos 1 atividade na tabela (seção 2)");
+  return f;
+}
+function validarGeracao(){
+  var f = faltantesGeracao();
+  if(f.length){ toast("Falta preencher: "+f.join("; ")+". Complete na seção 1 (e na 2, se for o caso) e tente de novo."); var c=$("checklist"); if(c) c.scrollIntoView({block:"center"}); return false; }
+  return true;
+}
 $("btnDoc").addEventListener("click", function(){
-  if(!rows.length){ toast("Adicione ao menos uma etapa antes de gerar o documento."); return; }
+  if(!validarGeracao()) return;
   download(fileBase()+".html", buildDocHtml(""), "text/html");
-  toast("Documento pronto — confira o quadro “Arquivo pronto” no pé da tela para abrir ou salvar no telefone.");
-});
-$("btnCsv").addEventListener("click", function(){
-  if(!rows.length){ toast("Adicione ao menos uma etapa antes de exportar."); return; }
-  function q(s){ return '"'+String(s||"").replace(/"/g,'""')+'"'; }
-  var h=headData();
-  var out=["APR - Análise Preliminar de Riscos","Nº da APR: "+h.num+" - "+h.empresa,"Dependência: "+h.dep,"Local da Realização dos Trabalhos: "+h.local,"Data de elaboração: "+h.data,"Revisão: "+h.rev,"Descrição das Atividades: "+h.descAtiv,"Aprovador: "+h.aprov,""];
-  out.push("Item;Etapas da Atividade;Perigos / Riscos Associado a Atividade;Consequências dos Perigos / Riscos;Medidas Preventivas para as Consequências");
-  rows.forEach(function(r,i){
-    var n=i+1;
-    out.push([n, q(n+"- "+r.etapa.toUpperCase()),
-      q(r.perigos.map(function(p,j){return n+"."+(j+1)+"- "+p.perigo;}).join("\n")),
-      q(r.perigos.map(function(p,j){return p.consequencias.map(function(c,k){return n+"."+(j+1)+"."+(k+1)+"- "+c;}).join("\n");}).join("\n")),
-      q(r.perigos.map(function(p,j){ var ep=ensureRowPerigo(p); var parts=[]; ep.medidasGerais.forEach(function(m,k){ parts.push(n+"."+(j+1)+".0."+(k+1)+"- "+m); }); ep.medidasPorCons.forEach(function(list,k){ list.forEach(function(m,t){ parts.push(n+"."+(j+1)+"."+(k+1)+"."+(t+1)+"- "+m); }); }); return parts.join("\n"); }).join("\n"))].join(";"));
-  });
-  out.push("");
-  out.push("EPIs Aplicados: "+checkedFrom("epi-check",EPIS).join(", "));
-  out.push("EPCs Aplicados: "+checkedFrom("epc-check",EPCS).join(", "));
-  out.push("Procedimentos Aplicados: "+checkedFrom("proc-check",PROCS).join(", "));
-  out.push("","Equipe Multidisciplinar de Avaliação","Nome;Função;Assinatura");
-  team.forEach(function(m){ if(m.nome.trim()||m.funcao.trim()) out.push(q(m.nome)+";"+q(m.funcao)+";"); });
-  download(fileBase()+".csv", "﻿"+out.join("\r\n"), "text/csv;charset=utf-8");
-  toast("Planilha pronta — use o quadro “Arquivo pronto” no pé da tela para abrir ou salvar.");
+  toast("Documento pronto - veja o quadro “Arquivo pronto”.");
 });
 
 /* ============ EXCEL (.xlsx) ============ */
@@ -1135,7 +1099,7 @@ function xlsxDownload(name, sheets){
       + aoa.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+esc(c).replace(/\n/g,"<br>")+'</td>'; }).join("")+'</tr>'; }).join("")
       + '</table></body></html>';
     download(name.replace(/\.xlsx$/i, ".xls"), html, "application/vnd.ms-excel");
-    toast("Excel pronto — use o quadro “Arquivo pronto” no pé da tela para abrir ou salvar.");
+    toast("Excel pronto - veja o quadro “Arquivo pronto”.");
     return;
   }
   var wb = XLSX.utils.book_new();
@@ -1146,7 +1110,7 @@ function xlsxDownload(name, sheets){
   });
   var out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
   download(name, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  toast("Excel pronto — use o quadro “Arquivo pronto” no pé da tela para abrir ou salvar.");
+  toast("Excel pronto - veja o quadro “Arquivo pronto”.");
 }
 function aprRowsAoa(){
   var aoa = [["Item","Etapas da Atividade","Perigos / Riscos Associado a Atividade","Consequências dos Perigos / Riscos","Medidas Preventivas para as Consequências"]];
@@ -1160,13 +1124,13 @@ function aprRowsAoa(){
   return aoa;
 }
 $("btnXlsx").addEventListener("click", function(){
-  if(!rows.length){ toast("Adicione ao menos uma etapa antes de exportar para o Excel."); return; }
+  if(!validarGeracao()) return;
   var h = headData();
   var capa = [
     ["APR - Análise Preliminar de Riscos"],
     ["Nº da APR", h.num + (h.empresa ? " - " + h.empresa : "")],
-    ["Empresa executante", h.empresa],
-    ["Dependência", h.dep],
+    ["Contratada executante", h.empresa],
+    ["Unidade Operacional", h.dep],
     ["Local da Realização dos Trabalhos", h.local],
     ["Data de elaboração", h.data],
     ["Revisão", h.rev],
@@ -1180,19 +1144,14 @@ $("btnXlsx").addEventListener("click", function(){
   ];
   var equipe = [["Nome","Função","Assinatura"]];
   team.forEach(function(m){ if(m.nome.trim() || m.funcao.trim()) equipe.push([m.nome, m.funcao, ""]); });
+  var execAoa = [["Nome","Função","Contratada","Assinatura"]];
+  executantes.forEach(function(m){ if(m.nome.trim() || m.funcao.trim() || m.empresa.trim()) execAoa.push([m.nome, m.funcao, m.empresa, ""]); });
+  for(var eb=0; eb<execBlankCount(); eb++) execAoa.push(["","","",""]);
   xlsxDownload(fileBase()+".xlsx", [
     { name: "APR", aoa: capa.concat([[]]).concat(aprRowsAoa()), cols: [26, 60, 46, 46, 60] },
-    { name: "Equipe Multidisciplinar", aoa: equipe, cols: [36, 30, 30] }
+    { name: "Equipe Multidisciplinar", aoa: equipe, cols: [36, 30, 30] },
+    { name: "Executantes", aoa: execAoa, cols: [36, 26, 26, 30] }
   ]);
-});
-$("btnCopy").addEventListener("click", function(){
-  if(!rows.length){ toast("Nada para copiar ainda."); return; }
-  var txt="Item\tEtapas da Atividade\tPerigos / Riscos\tConsequências\tMedidas Preventivas\n"+rows.map(function(r,i){
-    return (i+1)+"\t"+r.etapa+"\t"+r.perigos.map(function(p){return p.perigo;}).join("; ")+"\t"+r.perigos.map(function(p){return p.consequencias.join("; ");}).join("; ")+"\t"+r.perigos.map(function(p){return p.medidas.join("; ");}).join("; ");
-  }).join("\n");
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){ toast("Tabela copiada — cole no Word ou Excel."); }, function(){ toast("Não foi possível copiar automaticamente."); });
-  } else { toast("Cópia automática não suportada neste navegador."); }
 });
 
 /* ============ SALVAR / CARREGAR APR (revisão por e-mail) ============ */
@@ -1204,9 +1163,9 @@ $("btnSaveApr").addEventListener("click", function(){
     cabecalho:cab, etapas:rows,
     epis:checkedFrom("epi-check",EPIS), epcs:checkedFrom("epc-check",EPCS), procedimentos:checkedFrom("proc-check",PROCS),
     epiOutros:$("epiOutros").value, epcOutros:$("epcOutros").value, procOutros:$("procOutros").value,
-    equipe:team };
+    equipe:team, executantes:executantes, execBlankLines:execBlankCount() };
   download(fileBase()+"-preenchida.json", JSON.stringify(payload,null,2), "application/json");
-  toast("APR pronta para salvar — use o quadro “Arquivo pronto” no pé da tela e guarde o .json para continuar depois.");
+  toast("APR pronta - veja o quadro “Arquivo pronto” e guarde o .json.");
 });
 function setCheckedFrom(cls, list, names){
   document.querySelectorAll("."+cls).forEach(function(b){ b.checked = names.indexOf(list[+b.dataset.i])>-1; });
@@ -1228,8 +1187,10 @@ $("fileApr").addEventListener("change", function(){
       setCheckedFrom("proc-check", PROCS, data.procedimentos||[]);
       $("epiOutros").value=data.epiOutros||""; $("epcOutros").value=data.epcOutros||""; $("procOutros").value=data.procOutros||"";
       team = (Array.isArray(data.equipe)&&data.equipe.length) ? data.equipe.map(function(m){ return {nome:String(m.nome||""), funcao:String(m.funcao||"")}; }) : [{nome:"",funcao:""}];
-      renderTeam(); renderDoc();
-      toast("APR carregada — formulário preenchido. Corrija o que foi pedido e gere o documento de novo.");
+      executantes = (Array.isArray(data.executantes)&&data.executantes.length) ? data.executantes.map(function(m){ return {nome:String(m.nome||""), funcao:String(m.funcao||""), empresa:String(m.empresa||"")}; }) : [{nome:"",funcao:"",empresa:""}];
+      if($("execBlankLines")) $("execBlankLines").value = (typeof data.execBlankLines==="number" ? data.execBlankLines : 8);
+      renderTeam(); renderExecutantes(); renderDoc();
+      toast("APR carregada. Corrija e gere o documento de novo.");
     }catch(e){ toast("Não consegui ler esse arquivo. Carregue o .json gerado pelo botão “Salvar APR”."); }
     $("fileApr").value="";
   };
@@ -1243,8 +1204,9 @@ buildCheckList("procList", PROCS, "proc-check");
 fillCategories();
 renderRisks();
 renderTeam();
+renderExecutantes();
 renderPendentes();
-var bv = $("baseVersaoInfo"); if(bv) bv.textContent = "Base publicada: "+PERIGOS.length+" perigos — versão de "+BASE_VERSAO+".";
+var bv = $("baseVersaoInfo"); if(bv) bv.textContent = "Versão da base: "+BASE_VERSAO+".";
 renderDoc();
 </script>
 </body>
